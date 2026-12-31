@@ -12,8 +12,11 @@ import "swiper/css";
 import "swiper/css/pagination";
 import "@/assets/css/swiper.css";
 
-const NewMenuItems = () => {
-  const { data: getMenu, isLoading: loadingMenu } = useGetMenuQuery();
+const NewMenuItems = ({ initialMenu }) => {
+  const { data } = useGetMenuQuery();
+  const list = (data ?? initialMenu ?? []).filter(
+    (el) => el.is_new && el.is_available,
+  );
 
   return (
     <Swiper
@@ -43,36 +46,33 @@ const NewMenuItems = () => {
       }}
       className="new-menu-slider w-full h-full flex flex-1"
     >
-      {!loadingMenu &&
-        getMenu
-          .filter((el) => el.is_new)
-          .map((item) => (
-            <SwiperSlide
-              className="relative border border-white !h-auto"
-              key={item.id}
-            >
-              <span className="absolute top-3 left-3 px-3 py-2 rounded-md bg-[#640001] text-sm">
-                New
-              </span>
-              <Image
-                className="w-full h-[350px] object-cover object-center lg:h-[280px] sm:h-[230px]"
-                src={item.image_url === null ? NoPhoto : `${item.image_url}`}
-                alt={`Bunker cafe - ${item.name} | м.Фастів`}
-                // placeholder="blur"
-                width={300}
-                height={300}
-              />
-              <div className="flex flex-col py-[30px] px-[45px] sm:p-5">
-                <h4 className="text-primary text-2xl font-medium mb-3">
-                  {item.name}
-                </h4>
-                <p className="mb-8">{item.ingredients}</p>
-                <span className="text-primary font-bold text-xl">
-                  {item.price}грн | {item.portion_size}
-                </span>
-              </div>
-            </SwiperSlide>
-          ))}
+      {list.map((item) => (
+        <SwiperSlide
+          className="relative border border-white !h-auto"
+          key={item.id}
+        >
+          <span className="absolute top-3 left-3 px-3 py-2 rounded-md bg-[#640001] text-sm">
+            New
+          </span>
+          <Image
+            className="w-full h-[350px] object-cover object-center lg:h-[280px] sm:h-[230px]"
+            src={item.image_url || NoPhoto}
+            alt={`Bunker cafe - ${item.name} | м.Фастів`}
+            width={640}
+            height={640}
+            sizes="(max-width: 640px) 75vw, 440px"
+          />
+          <div className="flex flex-col py-[30px] px-[45px] sm:p-5">
+            <h4 className="text-primary text-2xl font-medium mb-3">
+              {item.name}
+            </h4>
+            <p className="mb-8">{item.ingredients}</p>
+            <span className="text-primary font-bold text-xl">
+              {item.price} грн{item.portion_size && ` | ${item.portion_size}`}
+            </span>
+          </div>
+        </SwiperSlide>
+      ))}
     </Swiper>
   );
 };

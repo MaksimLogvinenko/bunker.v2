@@ -7,3 +7,9 @@ class Token(BaseModel):
 
 class TokenData(BaseModel):
     username: Optional[str] = None
+
+class AdminOut(BaseModel):
+    id: int
+    username: str
+
+    model_config = {"from_attributes": True}

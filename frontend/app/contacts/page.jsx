@@ -1,21 +1,18 @@
 import React from "react";
+import { pageMeta } from "@/helpers/seo";
 import { contacts } from "@/helpers/variebles";
 //components
-import MapBox from "@/components/MapBox";
+import LazyMap from "@/components/LazyMap";
 import ContactForm from "@/components/ContactForm";
 //img
 import MainBgImg from "@/assets/img/contacts/main-bg.jpg";
 
-export const metadata = {
-  title: "Кафе Bunker - Фастів | Контакти",
-  description:
-    "Бункер кафе у Фастові – це місце, де все по-справжньому! Твій локальний бар, де ігри, живі розмови та сміливий дизайн створюють атмосферу, що чіпляє з перших секунд. 'Бункер' – це не просто назва: вона про твій простір для відпочинку і про стіни, що дарували захист у найважчі періоди, і вистояли попри складнощі . Ми сильніші, ніж будь-коли, і готові стати твоєю новою точкою збору. Приєднуйся до руху!",
-};
+export const metadata = pageMeta("Контакти", "/contacts");
 
 const Contacts = () => {
   return (
-    <>
-      <main
+    <main>
+      <section
         className="flex flex-col justify-center min-h-[400px] h-full bg-no-repeat bg-cover bg-center pt-[120px] pb-10 bg-blend-multiply bg-dark/90"
         style={{ backgroundImage: `url(${MainBgImg.src})` }}
       >
@@ -30,7 +27,7 @@ const Contacts = () => {
             </div>
           </div>
         </div>
-      </main>
+      </section>
 
       <section className="relative py-[70px] sm:py-[50px]">
         <div className="container">
@@ -54,13 +51,15 @@ const Contacts = () => {
                 ))}
                 <h6 className="text-xl sm:text-base">
                   Графік роботи:
-                  <span className="text-primary ml-2">Пн-Нд: 11:00 — 23:00</span>
+                  <span className="text-primary ml-2">
+                    Пн-Нд: 11:00 — 23:00
+                  </span>
                 </h6>
               </div>
             </div>
 
             <div className="h-[300px] w-1/2 overflow-hidden rounded-md md:w-full">
-              <MapBox />
+              <LazyMap />
             </div>
           </div>
         </div>
@@ -76,7 +75,7 @@ const Contacts = () => {
           <ContactForm />
         </div>
       </section>
-    </>
+    </main>
   );
 };
 

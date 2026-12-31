@@ -12,14 +12,9 @@ import "lightgallery/css/lg-zoom.css";
 import "lightgallery/css/lg-thumbnail.css";
 
 const GalleryPhotos = () => {
-  const onInit = () => {
-    console.log("lightGallery has been initialized");
-  };
-
   return (
     <>
       <LightGallery
-        onInit={onInit}
         speed={500}
         plugins={[lgThumbnail, lgZoom]}
         elementClassNames="flex flex-wrap gap-5"
@@ -34,7 +29,7 @@ const GalleryPhotos = () => {
               src={item.img}
               alt={`Кафе Bunker - ${item.alt} | місто Фастів`}
               placeholder="blur"
-              key={index}
+              sizes="(max-width: 640px) 50vw, 440px"
               className="w-full h-full object-cover object-center rounded-md duration-300 "
             />
             <div className="absolute inset-0 bg-black/60 duration-300 opacity-0 group-hover:opacity-100"></div>

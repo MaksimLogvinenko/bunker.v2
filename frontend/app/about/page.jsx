@@ -1,4 +1,5 @@
 import React from "react";
+import { pageMeta } from "@/helpers/seo";
 import Image from "next/image";
 import Link from "next/link";
 //img
@@ -9,16 +10,12 @@ import About3Img from "@/assets/img/home/about-3.png";
 import DeliveryImg from "@/assets/img/about/delivery.png";
 import { ImSpoonKnife } from "react-icons/im";
 
-export const metadata = {
-  title: "Кафе Bunker - Фастів | Про нас",
-  description:
-    "Бункер кафе у Фастові – це місце, де все по-справжньому! Твій локальний бар, де ігри, живі розмови та сміливий дизайн створюють атмосферу, що чіпляє з перших секунд. 'Бункер' – це не просто назва: вона про твій простір для відпочинку і про стіни, що дарували захист у найважчі періоди, і вистояли попри складнощі . Ми сильніші, ніж будь-коли, і готові стати твоєю новою точкою збору. Приєднуйся до руху!",
-};
+export const metadata = pageMeta("Про нас", "/about");
 
 const About = () => {
   return (
-    <>
-      <main
+    <main>
+      <section
         className="flex flex-col justify-center min-h-[400px] h-full bg-no-repeat bg-cover bg-center pt-[120px] pb-10 bg-blend-multiply bg-dark/90"
         style={{ backgroundImage: `url(${MainBgImg.src})` }}
       >
@@ -33,7 +30,7 @@ const About = () => {
             </div>
           </div>
         </div>
-      </main>
+      </section>
 
       <section className="py-[70px] sm:py-[50px]">
         <div className="container">
@@ -94,7 +91,7 @@ const About = () => {
             <Image
               className="w-[400px] h-auto md:w-1/2 sm:w-full"
               src={DeliveryImg}
-              alt="Picture of the author"
+              alt="Безкоштовна доставка Bunker Cafe"
             />
 
             <div className="flex flex-col w-[400px] md:w-1/2 sm:w-full">
@@ -116,7 +113,7 @@ const About = () => {
           </Link>
         </div>
       </section>
-    </>
+    </main>
   );
 };
 

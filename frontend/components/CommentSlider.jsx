@@ -27,14 +27,12 @@ const CommentSlider = () => {
             <img
               className="w-[45px] h-[45px] mx-auto mb-[30px]"
               src={CommentIconImg.src}
-              alt={item.comment}
+              alt=""
             />
             <p className="text-lg text-center mb-5 sm:text-base">
               {item.comment}
             </p>
-            <h5 className="text-2lg font-bold text-center mb-[30px]">
-              {item.author}
-            </h5>
+            <h5 className="font-bold text-center mb-[30px]">{item.author}</h5>
             <div className="flex items-center justify-center gap-2 text-2xl text-primary">
               {[...Array(item.star)].map((item, index) => (
                 <AiFillStar key={index} />

@@ -8,26 +8,42 @@ import { AiOutlineCloseCircle } from "react-icons/ai";
 const HeaderMobile = ({ menuList, showMenu, setShowMenu }) => {
   const pathname = usePathname();
 
+  // Поки меню відкрите, сторінка під ним не гортається, Esc його закриває
+  React.useEffect(() => {
+    if (!showMenu) return;
+    const onKeyDown = (e) => e.key === "Escape" && setShowMenu(false);
+    // повернули планшет або розтягнули вікно: меню вже не видно
+    const wide = matchMedia("(min-width: 769px)");
+    const onWide = () => wide.matches && setShowMenu(false);
+    document.documentElement.style.overflow = "hidden";
+    document.addEventListener("keydown", onKeyDown);
+    wide.addEventListener("change", onWide);
+    return () => {
+      document.documentElement.style.overflow = "";
+      document.removeEventListener("keydown", onKeyDown);
+      wide.removeEventListener("change", onWide);
+    };
+  }, [showMenu, setShowMenu]);
+
   return (
     <aside
       className={`${
-        showMenu ? "translate-x-0" : "translate-x-full"
+        showMenu ? "translate-x-0 visible" : "translate-x-full invisible"
       } hidden md:flex z-30 justify-center items-center fixed w-full h-full min-h-[100dvh] bg-dark/90 backdrop-blur-[4px] duration-300`}
     >
       <button
-        onClick={(e) => {
-          e.preventDefault();
-          setShowMenu(false);
-        }}
+        type="button"
+        aria-label="Закрити меню"
+        onClick={() => setShowMenu(false)}
         className="absolute text-4xl text-white top-5 right-5"
       >
         <AiOutlineCloseCircle />
       </button>
       <div className="container">
         <div className="flex flex-col">
-          <h5 className="text-primary text-4xl text-center font-bold mb-16">
+          <p className="text-primary text-4xl text-center font-bold mb-16">
             Bunker <span className="text-white">cafe</span>
-          </h5>
+          </p>
           <nav className="flex justify-center">
             <ul className="flex flex-col gap-8 text-center">
               {menuList.map((item) => {

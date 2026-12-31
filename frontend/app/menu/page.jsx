@@ -1,19 +1,19 @@
 import React from "react";
+import { loadCategories, loadMenu } from "@/helpers/serverApi";
+import { pageMeta } from "@/helpers/seo";
 //component
 import Menu from "@/components/Menu";
 //img
 import MainBgImg from "@/assets/img/menu/main-bg.jpg";
 
-export const metadata = {
-  title: "Кафе Bunker - Фастів | Меню",
-  description:
-    "Бункер кафе у Фастові – це місце, де все по-справжньому! Твій локальний бар, де ігри, живі розмови та сміливий дизайн створюють атмосферу, що чіпляє з перших секунд. 'Бункер' – це не просто назва: вона про твій простір для відпочинку і про стіни, що дарували захист у найважчі періоди, і вистояли попри складнощі . Ми сильніші, ніж будь-коли, і готові стати твоєю новою точкою збору. Приєднуйся до руху!",
-};
+export const metadata = pageMeta("Меню", "/menu");
 
-const page = () => {
+const MenuPage = async () => {
+  const [menu, categories] = await Promise.all([loadMenu(), loadCategories()]);
+
   return (
-    <>
-      <main
+    <main>
+      <section
         className="flex flex-col justify-center min-h-[400px] h-full bg-no-repeat bg-cover bg-center pt-[120px] pb-10 bg-blend-multiply bg-dark/90"
         style={{ backgroundImage: `url(${MainBgImg.src})` }}
       >
@@ -27,15 +27,15 @@ const page = () => {
             </div>
           </div>
         </div>
-      </main>
+      </section>
 
       <section className="py-[70px] sm:py-[50px]">
         <div className="container">
-          <Menu />
+          <Menu initialMenu={menu} initialCategories={categories} />
         </div>
       </section>
-    </>
+    </main>
   );
 };
 
-export default page;
+export default MenuPage;

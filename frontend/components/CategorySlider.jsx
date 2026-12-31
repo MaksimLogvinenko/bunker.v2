@@ -2,6 +2,7 @@
 import React from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
+import Image from "next/image";
 import { galleryList } from "@/helpers/gallery";
 //styles
 import "swiper/css";
@@ -39,9 +40,10 @@ const CategorySlider = () => {
     >
       {galleryList.slice(0, 5).map((item, index) => (
         <SwiperSlide key={item.alt + index}>
-          <img
+          <Image
             className="w-full h-[330px] object-cover object-center rounded-md lg:h-[280px] sm:h-[230px]"
-            src={item.img.src}
+            src={item.img}
+            sizes="(max-width: 640px) 75vw, (max-width: 1024px) 45vw, 340px"
             alt={item.alt}
             placeholder="blur"
           />
