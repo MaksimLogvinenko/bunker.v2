@@ -19,7 +19,7 @@ const LazyMap = () => {
   }, []);
 
   return (
-    <div ref={ref} className="w-full h-full bg-darkLight">
+    <div ref={ref} className="w-full h-full skeleton">
       {visible &&
         (process.env.NEXT_PUBLIC_MAPBOX_TOKEN ? (
           <MapBox />
@@ -28,7 +28,7 @@ const LazyMap = () => {
           <iframe
             title="Bunker Cafe на карті"
             src="https://www.google.com/maps?q=50.0821347,29.9233664&z=16&output=embed"
-            className="w-full h-full border-0"
+            className="relative w-full h-full border-0"
           />
         ))}
     </div>

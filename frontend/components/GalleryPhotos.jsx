@@ -1,8 +1,10 @@
 "use client";
 import React from "react";
+import Reveal from "@/components/Reveal";
 import Image from "next/image";
 import { galleryList } from "@/helpers/gallery";
 import Modal from "./Modal";
+import SmartImage from "./SmartImage";
 import { HiArrowLeft, HiArrowRight, HiX } from "react-icons/hi";
 
 const roundBtn =
@@ -21,21 +23,22 @@ const GalleryPhotos = () => {
     <>
       <div className="columns-3 gap-5 md:columns-2 md:gap-3">
         {galleryList.map((item, index) => (
-          <button
+          <Reveal
+            as="button"
             key={item.img.src}
             type="button"
+            effect="up"
             aria-label={`Відкрити фото: ${item.alt}`}
             onClick={() => setCurrent(index)}
             className="group block w-full mb-5 overflow-hidden rounded-2xl break-inside-avoid md:mb-3"
           >
-            <Image
+            <SmartImage
               src={item.img}
               alt={item.alt}
-              placeholder="blur"
               sizes="(max-width: 768px) 50vw, 420px"
               className="w-full h-auto duration-500 group-hover:scale-105"
             />
-          </button>
+          </Reveal>
         ))}
       </div>
 

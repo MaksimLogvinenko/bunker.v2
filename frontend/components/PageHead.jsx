@@ -1,9 +1,9 @@
 import React from "react";
 import Image from "next/image";
 
-const PageHead = ({ title, text, img, position = "center" }) => (
+const PageHead = ({ subtitle, title, img, position = "center" }) => (
   <section className="relative pt-[72px] overflow-hidden bg-darkLight md:pt-16">
-    <div className="absolute inset-y-0 right-0 w-1/2 md:w-full">
+    <div className="absolute inset-y-0 right-0 w-1/2 overflow-hidden md:w-full">
       <Image
         src={img}
         alt=""
@@ -11,14 +11,19 @@ const PageHead = ({ title, text, img, position = "center" }) => (
         preload
         placeholder="blur"
         sizes="(max-width: 768px) 100vw, 50vw"
-        className="object-cover"
+        className="object-cover slow-zoom"
         style={{ objectPosition: position }}
       />
       <div className="absolute inset-0 bg-gradient-to-r from-darkLight to-transparent md:bg-none md:bg-dark/70" />
     </div>
     <div className="container relative flex flex-col justify-center min-h-[320px] py-14 md:min-h-[240px]">
-      <h1 className="title-page max-w-[640px]">{title}</h1>
-      {text && <p className="mt-5 max-w-[460px] text-lg">{text}</p>}
+      <p className="subtitle rise">{subtitle}</p>
+      <h1
+        className="title-page max-w-[680px] rise"
+        style={{ "--delay": "120ms" }}
+      >
+        {title}
+      </h1>
     </div>
     <div className="neon relative -mb-0.5" />
   </section>

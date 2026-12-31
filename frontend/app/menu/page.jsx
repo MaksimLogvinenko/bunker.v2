@@ -7,11 +7,7 @@ import PageHead from "@/components/PageHead";
 //img
 import HeadImg from "@/assets/img/gallery/gallery-8.jpg";
 
-export const metadata = pageMeta(
-  "Меню",
-  "/menu",
-  "Меню кафе Bunker у Фастові з цінами: бургери, пательні та стейки, WOK, салати, снеки, коктейлі, пиво, кава."
-);
+export const metadata = pageMeta("Меню", "/menu");
 
 const MenuPage = async () => {
   const [menu, categories] = await Promise.all([loadMenu(), loadCategories()]);
@@ -19,8 +15,8 @@ const MenuPage = async () => {
   return (
     <main>
       <PageHead
-        title="Меню"
-        text="Додавайте страви до списку, щоб швидко замовити."
+        subtitle="Menu"
+        title="Обирай улюблений смаколик"
         img={HeadImg}
       />
       <Menu initialMenu={menu} initialCategories={categories} />

@@ -18,7 +18,7 @@ const Toaster = () => {
         if (el.matches(":popover-open")) el.hidePopover();
         el.showPopover();
       }),
-    []
+    [],
   );
 
   return (

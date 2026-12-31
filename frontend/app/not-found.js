@@ -18,16 +18,16 @@ const NotFound = () => (
     />
     <div className="absolute inset-0 bg-dark/70" />
     <div className="container relative">
-      <h1 className="title-page mb-5 max-w-[720px]">
-        Такої сторінки в бункері немає
+      <h1 className="font-display font-bold leading-none text-[200px] mb-5 rise sm:text-[28vw]">
+        404
       </h1>
-      <p className="text-lg mb-8">Помилка 404. Зате меню на місці.</p>
+      <p className="text-3xl mb-8 sm:text-xl">На жаль, сторінку не знайдено</p>
       <div className="flex flex-wrap gap-3">
-        <Link className="btn-primary sm:w-full" href="/menu">
-          Дивитись меню
-        </Link>
-        <Link className="btn-ghost sm:w-full" href="/">
+        <Link className="btn-primary sm:w-full" href="/">
           На головну
+        </Link>
+        <Link className="btn-ghost sm:w-full" href="/menu">
+          Перейти до меню
         </Link>
       </div>
     </div>

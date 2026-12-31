@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { contacts, hours, menuList } from "@/helpers/variebles";
+import { contacts, menuList } from "@/helpers/variebles";
 import SocialLinks from "./SocialLinks";
 
 const Footer = () => (
@@ -9,9 +9,10 @@ const Footer = () => (
       <div className="flex justify-between gap-10 mb-12 md:flex-col">
         <div className="flex flex-col gap-3 max-w-[360px]">
           <p className="font-display font-bold text-2xl text-primary">
-            bunker <span className="text-white font-normal">cafe</span>
+            Bunker <span className="text-white font-normal">Cafe</span>
           </p>
-          <p>{hours.title}</p>
+          <p className="font-bold">Графік роботи</p>
+          <p>Пн - Нд (11:00 - 23:00)</p>
           {contacts.map((item) => (
             <a
               key={item.link}
@@ -24,22 +25,32 @@ const Footer = () => (
             </a>
           ))}
         </div>
-        <ul className="flex flex-col gap-3">
-          {menuList.map((item) => (
-            <li key={item.url}>
-              <Link href={item.url} className="duration-200 hover:text-primary">
-                {item.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <SocialLinks />
+        <div>
+          <h3 className="mb-4 font-bold text-xl">Меню</h3>
+          <ul className="flex flex-col gap-3">
+            {menuList.map((item) => (
+              <li key={item.url}>
+                <Link
+                  href={item.url}
+                  className="duration-200 hover:text-primary"
+                >
+                  {item.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 className="mb-4 font-bold text-xl">Соціальні мережі</h3>
+          <SocialLinks />
+        </div>
       </div>
       <p className="pt-6 border-t border-white/10 text-sm text-mute">
-        © {new Date().getFullYear()} Кафе «Bunker». Розроблено{" "}
+        © {new Date().getFullYear()} Кафе "Bunker". Розроблено{" "}
         <a className="underline" href="mailto:maksimlogvinenko98@gmail.com">
           WebDoze Studio
         </a>
+        . Всі права захищено.
       </p>
     </div>
   </footer>

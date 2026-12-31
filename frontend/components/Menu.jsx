@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import Image from "next/image";
+import Reveal from "@/components/Reveal";
 //api
 import { useGetMenuQuery, useGetCategoriesQuery } from "@/store/api";
 //helpers
@@ -9,8 +9,11 @@ import { phone } from "@/helpers/variebles";
 //components
 import Modal from "./Modal";
 import MenuOrder from "./MenuOrder";
+import { MenuSkeleton } from "./Skeletons";
+import SmartImage from "./SmartImage";
 //img
 import { HiMinus, HiPlus, HiSearch, HiX } from "react-icons/hi";
+import NoPhoto from "@/assets/img/menu/nophoto.jpg";
 
 const STORAGE_KEY = "bunker-list";
 
@@ -67,11 +70,7 @@ const Price = ({ item }) => (
   </p>
 );
 
-const NewBadge = () => (
-  <span className="px-3 py-1 rounded-full bg-violet text-dark text-sm font-bold">
-    Новинка
-  </span>
-);
+const NewBadge = () => <span className="badge">Новинка</span>;
 
 const Menu = ({ initialMenu, initialCategories }) => {
   const [category, setCategory] = React.useState(null);
@@ -139,30 +138,26 @@ const Menu = ({ initialMenu, initialCategories }) => {
 
   if (!menuItems || !categories) {
     const failed = menuQuery.isError || categoriesQuery.isError;
+    if (!failed) return <MenuSkeleton />;
+
     return (
       <div className="container py-24 text-center" role="status">
-        {failed ? (
-          <>
-            <p className="text-xl mb-6">
-              Не вдалося завантажити меню. Спробуйте ще раз або зателефонуйте:{" "}
-              <a className="text-primary font-bold" href={phone.href}>
-                {phone.title}
-              </a>
-            </p>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => {
-                menuQuery.refetch();
-                categoriesQuery.refetch();
-              }}
-            >
-              Спробувати ще раз
-            </button>
-          </>
-        ) : (
-          <p className="text-xl">Завантажуємо меню…</p>
-        )}
+        <p className="text-xl mb-6">
+          Не вдалося завантажити меню. Спробуйте ще раз або зателефонуйте:{" "}
+          <a className="text-primary font-bold" href={phone.href}>
+            {phone.title}
+          </a>
+        </p>
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={() => {
+            menuQuery.refetch();
+            categoriesQuery.refetch();
+          }}
+        >
+          Спробувати ще раз
+        </button>
       </div>
     );
   }
@@ -173,7 +168,7 @@ const Menu = ({ initialMenu, initialCategories }) => {
     topRef.current.scrollIntoView();
   };
 
-  const chips = [{ id: null, name: "Усе меню" }, ...categories];
+  const chips = [{ id: null, name: "Все меню" }, ...categories];
   const found = sections.reduce((sum, cat) => sum + cat.items.length, 0);
   const ordered = available.filter((el) => list[el.id]);
 
@@ -223,94 +218,59 @@ const Menu = ({ initialMenu, initialCategories }) => {
         )}
 
         {sections.map((cat) => {
-          const withPhoto = cat.items.filter((el) => el.image_url);
-          const noPhoto = cat.items.filter((el) => !el.image_url);
-
           return (
             <section key={cat.id} className="mb-16 md:mb-12">
               <h2 className="font-display font-bold text-[28px] mb-7 sm:text-xl sm:mb-5">
                 {cat.name.trim()}
               </h2>
 
-              {withPhoto.length > 0 && (
-                <ul className="grid grid-cols-4 gap-x-5 gap-y-10 lg:grid-cols-3 sm:grid-cols-2 sm:gap-x-3 sm:gap-y-7">
-                  {withPhoto.map((item) => (
-                    <li key={item.id} className="flex flex-col min-w-0">
-                      <button
-                        type="button"
-                        onClick={() => setDetail(item)}
-                        className="group relative block text-left mb-4 rounded-2xl"
-                      >
-                        <span className="block overflow-hidden rounded-2xl mb-3 bg-darkLight">
-                          <Image
-                            src={item.image_url}
-                            alt=""
-                            width={600}
-                            height={600}
-                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
-                            className="w-full aspect-square object-cover duration-500 group-hover:scale-105"
-                          />
-                        </span>
-                        {item.is_new && (
-                          <span className="absolute top-3 left-3">
-                            <NewBadge />
-                          </span>
-                        )}
-                        <span className="block font-bold text-lg leading-snug mb-1 break-words sm:text-base">
-                          {item.name.trim()}
-                        </span>
-                        {item.ingredients && (
-                          <span className="text-sm text-mute line-clamp-3">
-                            {item.ingredients}
-                          </span>
-                        )}
-                      </button>
-                      <div className="flex flex-wrap items-center justify-between gap-2 mt-auto">
-                        <Price item={item} />
-                        <Counter
-                          item={item}
-                          count={list[item.id]}
-                          onChange={changeCount}
-                        />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {noPhoto.length > 0 && (
-                <ul
-                  className={`grid grid-cols-2 gap-x-12 md:grid-cols-1 ${
-                    withPhoto.length ? "mt-8" : ""
-                  }`}
-                >
-                  {noPhoto.map((item) => (
-                    <li
-                      key={item.id}
-                      className="flex items-center gap-4 py-4 border-t border-white/15"
+              <ul className="grid grid-cols-4 gap-5 lg:grid-cols-3 sm:grid-cols-2 sm:gap-3">
+                {cat.items.map((item) => (
+                  <Reveal
+                    as="li"
+                    key={item.id}
+                    effect="up"
+                    className="menu-card flex flex-col min-w-0"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setDetail(item)}
+                      className="group relative block text-left mb-4 rounded-t-2xl"
                     >
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-bold text-lg leading-snug break-words">
-                          {item.name.trim()} {item.is_new && <NewBadge />}
-                        </h3>
-                        {item.ingredients && (
-                          <p className="text-sm text-mute">
-                            {item.ingredients}
-                          </p>
-                        )}
-                      </div>
-                      <div className="text-right max-w-[40%]">
-                        <Price item={item} />
-                      </div>
+                      <SmartImage
+                        src={item.image_url || NoPhoto}
+                        alt=""
+                        width={600}
+                        height={600}
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
+                        wrapClassName="rounded-t-2xl mb-4"
+                        className="w-full aspect-square object-cover group-hover:scale-105"
+                      />
+                      {item.is_new && (
+                        <span className="absolute top-3 left-3">
+                          <NewBadge />
+                        </span>
+                      )}
+                      <span className="block px-4 font-bold text-lg leading-snug mb-1 break-words sm:px-3 sm:text-base">
+                        {item.name.trim()}
+                      </span>
+                      {item.ingredients && (
+                        <span className="mx-4 text-sm text-mute line-clamp-3 sm:mx-3">
+                          {item.ingredients}
+                        </span>
+                      )}
+                    </button>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-auto px-4 pb-4 sm:px-3 sm:pb-3">
+                      <Price item={item} />
                       <Counter
                         item={item}
                         count={list[item.id]}
                         onChange={changeCount}
                       />
-                    </li>
-                  ))}
-                </ul>
-              )}
+                    </div>
+                  </Reveal>
+                ))}
+              </ul>
             </section>
           );
         })}
@@ -330,8 +290,8 @@ const Menu = ({ initialMenu, initialCategories }) => {
           >
             <HiX />
           </button>
-          <Image
-            src={detail.image_url}
+          <SmartImage
+            src={detail.image_url || NoPhoto}
             alt={detail.name.trim()}
             width={1040}
             height={1040}

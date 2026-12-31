@@ -1,16 +1,17 @@
 import React from "react";
+import Carousel from "@/components/Carousel";
+import Reveal from "@/components/Reveal";
 import { commentsList } from "@/helpers/variebles";
 import { AiFillStar, AiOutlineStar } from "react-icons/ai";
 
 const Reviews = () => (
-  <ul
-    tabIndex={0}
-    aria-label="Відгуки гостей"
-    className="no-scrollbar flex gap-5 overflow-x-auto snap-x snap-mandatory carousel"
-  >
-    {commentsList.map((item) => (
-      <li
+  <Carousel label="Відгуки гостей">
+    {commentsList.map((item, index) => (
+      <Reveal
+        as="li"
         key={item.author}
+        effect="zoom"
+        delay={Math.min(index, 3) * 90}
         className="flex flex-col shrink-0 snap-start w-[400px] p-8 rounded-3xl bg-gray sm:w-[82vw] sm:p-6"
       >
         <div
@@ -26,9 +27,9 @@ const Reviews = () => (
           {item.comment}
         </p>
         <p className="mt-auto font-bold">{item.author}</p>
-      </li>
+      </Reveal>
     ))}
-  </ul>
+  </Carousel>
 );
 
 export default Reviews;

@@ -1,55 +1,39 @@
 import React from "react";
+import Reveal from "@/components/Reveal";
 import Link from "next/link";
 import Image from "next/image";
 import { phone } from "@/helpers/variebles";
 import { loadMenu } from "@/helpers/serverApi";
-import { siteDescription } from "@/helpers/seo";
+import { pageMeta } from "@/helpers/seo";
 //component
 import ContactsBlock from "@/components/ContactsBlock";
 import DeliveryBand from "@/components/DeliveryBand";
+import GalleryStrip from "@/components/GalleryStrip";
 import NewItems from "@/components/NewItems";
 import OpenStatus from "@/components/OpenStatus";
 import Reviews from "@/components/Reviews";
+import SectionTitle from "@/components/SectionTitle";
+import SmartImage from "@/components/SmartImage";
+import ValuesBand from "@/components/ValuesBand";
 //img
 import RoomImg from "@/assets/img/gallery/gallery-1.jpg";
-import GameRoomImg from "@/assets/img/gallery/gallery-3.jpg";
-import GameImg from "@/assets/img/gallery/gallery-6.jpg";
-import DrinksImg from "@/assets/img/gallery/gallery-10.jpg";
-import FoodImg from "@/assets/img/home/about-3.png";
-import GuitarImg from "@/assets/img/gallery/gallery-5.jpg";
+import PlateImg from "@/assets/img/home/main.png";
+import About1Img from "@/assets/img/home/about-1.jpg";
+import About2Img from "@/assets/img/home/about-2.png";
+import About3Img from "@/assets/img/home/about-3.png";
 
-export const metadata = {
-  title: { absolute: "Кафе Bunker у Фастові: бар, ігри, їжа та настоянки" },
-  description: siteDescription,
-  alternates: { canonical: "/" },
-};
+// Шаблон заголовка з layout.js на головну не діє, тому пишемо повністю
+export const metadata = pageMeta(
+  { absolute: "Кафе Bunker - Фастів | Головна" },
+  "/",
+);
 
-const reasons = [
-  {
-    title: "Ігри та розмови",
-    text: "Збирай компанію на партію в настільний футбол.",
-    img: GameImg,
-    position: "center 88%",
-    className: "col-span-2 sm:col-span-1",
-  },
-  {
-    title: "Своя атмосфера",
-    text: "Графіті, неон і сміливий дизайн.",
-    img: GuitarImg,
-    className: "",
-  },
-  {
-    title: "Зрозуміла їжа",
-    text: "Бургери, пательні, WOK, салати та снеки.",
-    img: FoodImg,
-    className: "",
-  },
-  {
-    title: "Фірмові настоянки",
-    text: "Просто з бутлів на барі.",
-    img: DrinksImg,
-    className: "col-span-2 sm:col-span-1",
-  },
+const advantages = [
+  "Драйв, ігри, справжні розмови",
+  "Своя атмосфера",
+  "Смачна і зрозуміла їжа",
+  "Фірмові настоянки",
+  "Історія, яку ти твориш",
 ];
 
 export default async function Home() {
@@ -57,108 +41,151 @@ export default async function Home() {
 
   return (
     <main>
-      <section className="cq relative overflow-hidden pt-[72px] md:pt-16">
-        <div className="grid grid-cols-2 min-h-[calc(100svh-72px)] max-h-[860px] md:grid-cols-1 md:max-h-none md:min-h-[calc(100svh-64px)]">
-          <div className="relative z-10 flex flex-col justify-center items-start py-16 pr-8 pl-[max(40px,calc((100cqw-1240px)/2))] md:justify-end md:px-5 md:pt-[42svh] md:pb-8">
-            <h1 className="title-page mb-6 sm:!text-[38px]">
-              Твій бункер у Фастові
-            </h1>
-            <p className="max-w-[440px] mb-8 text-xl sm:text-lg sm:mb-6">
-              Локальний бар, де ігри, живі розмови та сміливий дизайн створюють
-              атмосферу, що чіпляє з перших секунд.
-            </p>
-            <div className="flex flex-wrap gap-3 mb-8 sm:w-full sm:mb-6">
-              <Link href="/menu" className="btn-primary sm:w-full">
-                Дивитись меню
-              </Link>
-              <a href={phone.href} className="btn-ghost sm:w-full">
-                Зателефонувати
-              </a>
-            </div>
+      <section className="relative overflow-hidden pt-[72px] md:pt-16">
+        <div className="absolute inset-x-0 top-16 bottom-0 overflow-hidden sm:bottom-auto sm:h-[66svh]">
+          <Image
+            src={RoomImg}
+            alt="Зал кафе Bunker з графіті та неоновим світлом"
+            fill
+            preload
+            placeholder="blur"
+            sizes="100vw"
+            className="object-cover object-[center_48%] slow-zoom sm:object-[center_75%]"
+          />
+          <div className="hero-shade absolute inset-0" />
+        </div>
+        <div className="container relative flex flex-col justify-center items-start min-h-[min(calc(100svh-76px),860px)] py-16 sm:justify-end sm:pt-[42svh] sm:pb-8">
+          <h1 className="title-hero mb-6 max-w-[620px] rise">
+            <span className="text-primary">Ласкаво</span> просимо до Кафе Bunker
+          </h1>
+          <p
+            className="mb-8 text-xl sm:text-lg sm:mb-6 rise"
+            style={{ "--delay": "140ms" }}
+          >
+            Кращий BUNKER твого міста!
+          </p>
+          <div
+            className="flex flex-wrap gap-3 mb-8 sm:w-full sm:mb-6 rise"
+            style={{ "--delay": "280ms" }}
+          >
+            <Link href="/menu" className="btn-primary sm:w-full">
+              Перейти до меню
+            </Link>
+            <a href={phone.href} className="btn-ghost sm:w-full">
+              Зателефонувати
+            </a>
+          </div>
+          <div className="rise" style={{ "--delay": "420ms" }}>
             <OpenStatus />
           </div>
-          <div className="relative flex min-h-0 md:absolute md:inset-x-0 md:top-0 md:h-[66svh]">
-            <div className="relative flex-[3]">
-              <Image
-                src={RoomImg}
-                alt="Зал кафе Bunker з графіті та неоновим світлом"
-                fill
-                preload
-                placeholder="blur"
-                sizes="(max-width: 768px) 100vw, 40vw"
-                className="object-cover md:object-[center_75%]"
-              />
-            </div>
-            <div className="relative flex-[2] xl:hidden">
-              <Image
-                src={GameRoomImg}
-                alt="Настільний футбол у залі"
-                fill
-                placeholder="blur"
-                sizes="20vw"
-                className="object-cover"
-              />
-            </div>
-            <div className="absolute inset-0 hidden md:block bg-gradient-to-t from-dark from-5% via-dark/30 via-45% to-transparent" />
-          </div>
         </div>
-        <div className="neon" />
-      </section>
-
-      <NewItems items={menu} />
-
-      <section className="section bg-darkLight">
-        <div className="container">
-          <div className="grid grid-cols-2 gap-12 mb-12 md:grid-cols-1 md:gap-5 md:mb-8">
-            <h2 className="title-section">Місце, де все по-справжньому</h2>
-            <p className="text-lg leading-relaxed sm:text-base">
-              «Бункер» – це не просто назва: вона про твій простір для
-              відпочинку і про стіни, що дарували захист у найважчі періоди і
-              вистояли попри складнощі. Ми сильніші, ніж будь-коли, і готові
-              стати твоєю новою точкою збору. Приєднуйся до руху!
-            </p>
-          </div>
-          <ul className="grid grid-cols-3 gap-5 sm:grid-cols-1 sm:gap-3">
-            {reasons.map((item) => (
-              <li
-                key={item.title}
-                className={`relative flex items-end h-[380px] overflow-hidden rounded-3xl md:h-[280px] ${item.className}`}
-              >
+        <div className="absolute inset-x-0 top-[72px] bottom-0 pointer-events-none lg:hidden">
+          <div className="container relative h-full">
+            <div className="absolute right-0 top-1/2 w-[560px] -translate-y-1/2 xl:w-[460px]">
+              <div className="plate">
                 <Image
-                  src={item.img}
-                  alt=""
-                  fill
-                  placeholder="blur"
-                  sizes="(max-width: 640px) 100vw, 66vw"
-                  className="object-cover"
-                  style={{ objectPosition: item.position }}
+                  src={PlateImg}
+                  alt="Салат з морепродуктами"
+                  sizes="(max-width: 1024px) 1px, 560px"
+                  className="w-full h-auto"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/30 to-transparent" />
-                <div className="relative p-7 md:p-5">
-                  <h3 className="font-display font-bold text-2xl mb-2 md:text-xl">
-                    {item.title}
-                  </h3>
-                  <p>{item.text}</p>
-                </div>
-              </li>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="neon relative" />
+      </section>
+
+      <section className="section">
+        <div className="container grid grid-cols-2 items-center gap-16 lg:gap-10 md:grid-cols-1">
+          <div>
+            <SectionTitle subtitle="About us" className="mb-7">
+              Коротко про наше кафе
+            </SectionTitle>
+            <Reveal
+              as="p"
+              effect="up"
+              className="mb-7 text-lg leading-relaxed sm:text-base"
+            >
+              Бункер кафе у Фастові – це місце, де все по-справжньому! Твій
+              локальний бар, де ігри, живі розмови та сміливий дизайн створюють
+              атмосферу, що чіпляє з перших секунд. "Бункер" – це не просто
+              назва: вона про твій простір для відпочинку і про стіни, що
+              дарували захист у найважчі періоди, і вистояли попри складнощі. Ми
+              сильніші, ніж будь-коли, і готові стати твоєю новою точкою збору.
+              Приєднуйся до руху!
+            </Reveal>
+            <ul className="flex flex-col gap-4 mb-9">
+              {advantages.map((item, index) => (
+                <Reveal
+                  as="li"
+                  key={item}
+                  effect="left"
+                  delay={index * 80}
+                  className="flex gap-3 text-lg sm:text-base"
+                >
+                  <span aria-hidden="true" className="text-primary font-bold">
+                    ✓
+                  </span>
+                  {item}
+                </Reveal>
+              ))}
+            </ul>
+            <Link href="/about" className="btn-primary sm:w-full">
+              Читати більше
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <Reveal effect="right" className="col-span-2">
+              <SmartImage
+                src={About1Img}
+                alt="Настільний футбол"
+                sizes="(max-width: 768px) 100vw, 600px"
+                wrapClassName="rounded-3xl h-[330px] sm:h-[230px]"
+                className="w-full h-full object-cover object-bottom"
+              />
+            </Reveal>
+            {[
+              { img: About2Img, alt: "Шоти біля бару" },
+              { img: About3Img, alt: "Гаряча страва на дерев'яній дошці" },
+            ].map((item, index) => (
+              <Reveal key={item.alt} effect="up" delay={(index + 1) * 120}>
+                <SmartImage
+                  src={item.img}
+                  alt={item.alt}
+                  sizes="(max-width: 768px) 50vw, 300px"
+                  wrapClassName="rounded-3xl h-[220px] sm:h-[170px]"
+                  className="w-full h-full object-cover"
+                />
+              </Reveal>
             ))}
-          </ul>
-          <div className="flex flex-wrap gap-3 mt-10">
-            <Link href="/gallery" className="btn-primary sm:w-full">
-              Дивитись галерею
-            </Link>
-            <Link href="/about" className="btn-ghost sm:w-full">
-              Більше про нас
-            </Link>
           </div>
         </div>
       </section>
+
+      <section className="section cq bg-darkLight">
+        <div className="container mb-10 sm:mb-7">
+          <SectionTitle subtitle="Gallery">Фотогалерея закладу</SectionTitle>
+        </div>
+        <GalleryStrip />
+        <div className="container mt-10 sm:mt-7">
+          <Link href="/gallery" className="btn-primary sm:w-full">
+            Дивитись всю галерею
+          </Link>
+        </div>
+      </section>
+
+      <ValuesBand />
+
+      <NewItems initialMenu={menu} />
 
       <DeliveryBand />
 
       <section className="section cq bg-darkLight">
         <div className="container mb-10 sm:mb-7">
-          <h2 className="title-section">Що кажуть наші гості</h2>
+          <SectionTitle subtitle="Testimonials">
+            Що кажуть наші гості
+          </SectionTitle>
         </div>
         <Reviews />
       </section>

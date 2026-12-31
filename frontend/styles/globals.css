@@ -16,6 +16,10 @@
     @apply w-full text-base font-normal font-body bg-dark text-white antialiased;
     overflow-x: clip;
   }
+  /* clip, а не hidden: анімації збоку не розширюють сторінку, sticky працює */
+  main {
+    overflow-x: clip;
+  }
   :focus-visible {
     outline: 2px solid #ff7430;
     outline-offset: 3px;
@@ -33,13 +37,80 @@
     @apply py-[88px] md:py-14;
   }
   .btn-primary {
-    @apply inline-flex justify-center items-center gap-2 min-h-[52px] bg-primary px-7 py-3 rounded-full text-dark text-center font-bold duration-200 active:scale-[0.98] hover:bg-primaryHover disabled:opacity-60 disabled:pointer-events-none;
+    @apply relative overflow-hidden inline-flex justify-center items-center gap-2 min-h-[52px] bg-primary px-7 py-3 rounded-full text-dark text-center font-bold duration-200 active:scale-[0.98] hover:bg-primaryHover hover:shadow-[0_6px_28px_rgb(255_116_48/0.45)] disabled:opacity-60 disabled:pointer-events-none;
+  }
+  /* Блік, що час від часу пробігає по кнопці */
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      110deg,
+      transparent 32%,
+      rgb(255 255 255 / 0.7) 50%,
+      transparent 68%
+    );
+    transform: translateX(-110%);
+    animation: shine 4.5s ease-in-out infinite;
+  }
+  .btn-primary:hover::after {
+    animation-duration: 1.4s;
+  }
+  .btn-primary:disabled::after {
+    display: none;
   }
   .btn-ghost {
     @apply inline-flex justify-center items-center gap-2 min-h-[52px] px-7 py-3 rounded-full border border-white/30 text-white text-center font-bold duration-200 active:scale-[0.98] hover:border-white hover:bg-white/10;
   }
   .title-page {
     @apply font-display font-bold text-[56px] leading-[1.08] text-balance lg:text-[44px] sm:text-[34px];
+  }
+  .title-hero {
+    @apply font-display font-bold text-[72px] leading-[1.06] text-balance lg:text-[56px] sm:text-[34px];
+  }
+  .subtitle {
+    @apply mb-2 font-script font-normal text-[36px] leading-[1.2] text-primary sm:text-[30px];
+  }
+  .menu-card {
+    @apply rounded-2xl bg-darkLight border border-white/10;
+    box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
+  }
+  .menu-card:hover {
+    border-color: rgb(183 101 255 / 0.55);
+    box-shadow: 0 14px 34px rgb(120 40 200 / 0.35);
+  }
+  .plate {
+    filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.55));
+    animation:
+      plate-in 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s backwards,
+      float 7s ease-in-out 1.3s infinite alternate;
+  }
+  .drift {
+    animation: drift 24s ease-in-out infinite alternate;
+  }
+  .badge {
+    @apply px-3 py-1 rounded-full bg-violet text-dark text-sm font-bold;
+  }
+  .hero-shade {
+    background:
+      linear-gradient(to top, #130a1a 0%, transparent 38%),
+      linear-gradient(
+        to right,
+        rgb(19 10 26 / 0.88) 0%,
+        rgb(19 10 26 / 0.62) 42%,
+        rgb(19 10 26 / 0.05) 80%
+      );
+  }
+  @media (max-width: 640px) {
+    .hero-shade {
+      background: linear-gradient(
+        to top,
+        #130a1a 5%,
+        rgb(19 10 26 / 0.3) 45%,
+        transparent
+      );
+    }
   }
   .title-section {
     @apply font-display font-bold text-[40px] leading-[1.12] text-balance lg:text-[34px] sm:text-[26px];
@@ -73,12 +144,203 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background: #2a1a38;
+  }
+  .skeleton::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 25%,
+      rgb(183 101 255 / 0.22) 50%,
+      transparent 75%
+    );
+    animation: skeleton 1.5s ease-in-out infinite;
+  }
+  /* Перший екран: текст піднімається, фото повільно наближається */
+  .rise {
+    animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0ms)
+      backwards;
+  }
+  .slow-zoom {
+    animation: slow-zoom 14s ease-out both;
+  }
   /* Неонова трубка, як під стелею в залі */
   .neon {
     height: 4px;
     border-radius: 4px;
     background: #ecd3ff;
-    box-shadow: 0 0 6px #b765ff, 0 0 22px #a13dff, 0 0 60px #a13dff;
+    box-shadow:
+      0 0 6px #b765ff,
+      0 0 22px #a13dff,
+      0 0 60px #a13dff;
+    animation: neon-on 1.6s linear 0.3s backwards;
+  }
+}
+
+/* Поява при прокрутці, класи виставляє Reveal.jsx */
+.reveal-done {
+  transition:
+    opacity 0.7s ease-out var(--delay, 0ms),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0ms);
+}
+.reveal-wait {
+  opacity: 0;
+}
+.reveal-up.reveal-wait {
+  transform: translateY(36px);
+}
+.reveal-left.reveal-wait {
+  transform: translateX(-48px);
+}
+.reveal-right.reveal-wait {
+  transform: translateX(48px);
+}
+.reveal-zoom.reveal-wait {
+  transform: scale(0.9);
+}
+
+/* Вікна з'являються плавно */
+dialog[open] {
+  transition:
+    opacity 0.25s ease-out,
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+dialog::backdrop {
+  transition: opacity 0.25s ease-out;
+}
+@starting-style {
+  dialog[open]:not(.site-menu) {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Мобільне меню розкривається колом від кнопки і так само згортається */
+.site-menu {
+  --from: calc(100% - 42px) 32px;
+  clip-path: circle(0 at var(--from));
+  transition:
+    clip-path 0.3s ease-in,
+    display 0.3s allow-discrete,
+    overlay 0.3s allow-discrete;
+}
+.site-menu[open] {
+  clip-path: circle(150% at var(--from));
+  transition-duration: 0.55s;
+  transition-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+  transition-property: clip-path, display, overlay;
+}
+@starting-style {
+  .site-menu[open] {
+    clip-path: circle(0 at var(--from));
+  }
+}
+.site-menu[open] .site-menu-item {
+  animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay) backwards;
+}
+
+/* Перехід між сторінками, запускає app/template.jsx */
+.site-header {
+  view-transition-name: site-header;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 10;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-old(.page) {
+  animation: page-out 0.18s ease-in both;
+}
+::view-transition-new(.page) {
+  animation: page-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.14s both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+@keyframes plate-in {
+  from {
+    opacity: 0;
+    transform: translateX(120px) rotate(35deg);
+  }
+}
+@keyframes float {
+  to {
+    transform: translateY(-16px) rotate(-4deg);
+  }
+}
+@keyframes drift {
+  from {
+    transform: scale(1.05);
+  }
+  to {
+    transform: scale(1.2) translate(-2%, 2%);
+  }
+}
+@keyframes shine {
+  0%,
+  65% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(110%);
+  }
+}
+@keyframes skeleton {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+@keyframes slow-zoom {
+  from {
+    transform: scale(1.08);
+  }
+}
+@keyframes neon-on {
+  0%,
+  18%,
+  26%,
+  44% {
+    opacity: 0.1;
+  }
+  20%,
+  24%,
+  46%,
+  100% {
+    opacity: 1;
   }
 }
 
@@ -91,5 +353,13 @@
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+  dialog::backdrop {
+    transition: none !important;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation: none !important;
   }
 }

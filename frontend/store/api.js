@@ -58,6 +58,19 @@ export const api = createApi({
         method: "PUT",
         body: updatedMenuItem,
       }),
+      // Зміну видно одразу, якщо сервер відмовив, повертаємо як було
+      async onQueryStarted(
+        { id, updatedMenuItem },
+        { dispatch, queryFulfilled },
+      ) {
+        const patch = dispatch(
+          api.util.updateQueryData("getMenu", undefined, (draft) => {
+            const item = draft.find((el) => el.id === id);
+            if (item) Object.assign(item, updatedMenuItem);
+          }),
+        );
+        queryFulfilled.catch(patch.undo);
+      },
       invalidatesTags: ["Menu"],
     }),
     deleteMenuItem: builder.mutation({
@@ -86,6 +99,19 @@ export const api = createApi({
         method: "PUT",
         body: updatedCategorieItem,
       }),
+      // Зміну видно одразу, якщо сервер відмовив, повертаємо як було
+      async onQueryStarted(
+        { id, updatedCategorieItem },
+        { dispatch, queryFulfilled },
+      ) {
+        const patch = dispatch(
+          api.util.updateQueryData("getCategories", undefined, (draft) => {
+            const item = draft.find((el) => el.id === id);
+            if (item) Object.assign(item, updatedCategorieItem);
+          }),
+        );
+        queryFulfilled.catch(patch.undo);
+      },
       invalidatesTags: ["Categories"],
     }),
     deleteCategorieItem: builder.mutation({

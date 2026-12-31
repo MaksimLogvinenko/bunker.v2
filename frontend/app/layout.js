@@ -1,4 +1,4 @@
-import { Golos_Text, Unbounded } from "next/font/google";
+import { Golos_Text, Great_Vibes, Unbounded } from "next/font/google";
 import { contacts, hours, social } from "@/helpers/variebles";
 import { siteDescription, siteUrl } from "@/helpers/seo";
 import { Providers } from "./providers";
@@ -16,12 +16,17 @@ const body = Golos_Text({
   subsets: ["latin", "cyrillic"],
   variable: "--font-body",
 });
+const script = Great_Vibes({
+  subsets: ["latin", "cyrillic"],
+  weight: "400",
+  variable: "--font-script",
+});
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Кафе Bunker у Фастові",
-    template: "%s | Кафе Bunker, Фастів",
+    default: "Кафе Bunker - Фастів",
+    template: "Кафе Bunker - Фастів | %s",
   },
   description: siteDescription,
   openGraph: {
@@ -74,7 +79,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="uk"
-      className={`${display.variable} ${body.variable}`}
+      className={`${display.variable} ${body.variable} ${script.variable}`}
       data-scroll-behavior="smooth"
     >
       <body>

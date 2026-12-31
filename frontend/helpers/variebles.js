@@ -5,10 +5,10 @@ export const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   "https://bunker-cafe-backend.vercel.app/api/";
 
-export const phone = { href: "tel:+380933817902", title: "+38 093 381 79 02" };
+export const phone = { href: "tel:+380933817902", title: "+38 093 381 7902" };
 
 // Години роботи за київським часом
-export const hours = { open: 11, close: 23, title: "Щодня 11:00–23:00" };
+export const hours = { open: 11, close: 23, title: "Пн-Нд: 11:00 — 23:00" };
 
 export const freeDeliveryFrom = 1000;
 
@@ -42,13 +42,13 @@ export const commentsList = [
   {
     star: 5,
     comment:
-      "Дуже круте атмосферне кафе, в якому хочеться залишитися, пограти у футбол, гарно поїсти та випити запашної кави і в якому хочеться залишитися. Молодці 👍",
+      "Дуже круте атмосферне кафе, в якому хочеться залишитися, пограти у футбол, гарно поїсти та випити запашної кави. Молодці 👍",
     author: "Владислав М.",
   },
   {
     star: 5,
     comment:
-      "Дуже приємне місце, рівень обслуговування на вищому рівні, їжа реально смачна, і ціни такі, що можна їсти 3 рази на день, і вдома ні чого не готувати) Раджу всім посітіть це місце!",
+      "Дуже приємне місце, рівень обслуговування на вищому рівні, їжа реально смачна, і ціни такі, що можна їсти 3 рази на день, і вдома нічого не готувати) Раджу всім відвідати це місце!",
     author: "Сергій К.",
   },
   {
@@ -65,7 +65,7 @@ export const commentsList = [
   },
   {
     star: 4,
-    comment: "Дуже приємно було відпочити, меню дуже сподобалася",
+    comment: "Дуже приємно було відпочити, меню дуже сподобалося",
     author: "Сергій Б.",
   },
   {
@@ -92,7 +92,7 @@ export const contacts = [
   {
     icon: AiOutlinePhone,
     link: phone.href,
-    title: phone.title,
+    title: "+38 (093) 381 7902",
     target: "_self",
   },
   {
@@ -104,7 +104,7 @@ export const contacts = [
   {
     icon: IoLocationOutline,
     link: "https://www.google.com/maps/place/Bunker+Cafe/@50.0821347,29.9207861,17z/data=!3m1!4b1!4m6!3m5!1s0x40d355fae3efc45d:0x1e311dbccb6104d4!8m2!3d50.0821347!4d29.9233664!16s%2Fg%2F11qy71g3y5?entry=ttu&g_ep=EgoyMDI1MDMwOC4wIKXMDSoASAFQAw%3D%3D",
-    title: "м. Фастів, вул. Івана Ступака, 23",
+    title: "Україна, м. Фастів, вулиця Івана Ступака, 23",
     target: "_blank",
   },
 ];

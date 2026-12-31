@@ -21,6 +21,7 @@ module.exports = {
     },
     fontFamily: {
       display: ["var(--font-display)", "sans-serif"],
+      script: ["var(--font-script)", "cursive"],
       body: ["var(--font-body)", "sans-serif"],
     },
     // Увага: брейкпойнти працюють як max-width

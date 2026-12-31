@@ -42,24 +42,25 @@ const ContactForm = () => {
       });
       if (!response.ok) throw new Error(`Status ${response.status}`);
 
-      toast.success("Відгук відправлено. Дякуємо!");
+      toast.success("Коментар відправлено. Дякуємо за відгук");
       reset();
     } catch (error) {
       console.error("Помилка відправки відгуку:", error);
-      toast.error("Не вдалося відправити відгук. Спробуйте пізніше");
+      toast.error("Помилка. Спробуйте пізніше");
     }
   };
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)}>
-      <Field id="name" label="Ім'я" error={errors.name}>
+      <Field id="name" label="Ім'я та прізвище" error={errors.name}>
         <input
           type="text"
           autoComplete="name"
           maxLength={100}
           {...field("name", {
-            required: "Вкажіть ім'я",
-            validate: (v) => v.trim().length >= 2 || "Занадто коротке ім'я",
+            required: "Обов'язкове поле",
+            validate: (v) =>
+              v.trim().length >= 2 || "Занадто коротке ім'я та прізвище",
           })}
         />
       </Field>
@@ -69,22 +70,21 @@ const ContactForm = () => {
           autoComplete="email"
           maxLength={200}
           {...field("email", {
-            required: "Вкажіть email",
+            required: "Обов'язкове поле",
             pattern: {
               value: /^\S+@\S+\.\S+$/,
-              message: "Перевірте email, наприклад name@gmail.com",
+              message: "Введіть коректний email",
             },
           })}
         />
       </Field>
-      <Field id="message" label="Відгук" error={errors.message}>
+      <Field id="message" label="Залиште відгук" error={errors.message}>
         <textarea
           rows={5}
           maxLength={2000}
           {...field("message", {
-            required: "Напишіть кілька слів",
-            validate: (v) =>
-              v.trim().length >= 5 || "Напишіть трохи більше, від 5 символів",
+            required: "Обов'язкове поле",
+            validate: (v) => v.trim().length >= 5 || "Введіть більше символів",
           })}
         />
       </Field>
@@ -101,7 +101,7 @@ const ContactForm = () => {
         disabled={isSubmitting}
         className="btn-primary sm:w-full"
       >
-        {isSubmitting ? "Відправляємо…" : "Залишити відгук"}
+        {isSubmitting ? "Відправляється..." : "Залишити відгук"}
       </button>
     </form>
   );

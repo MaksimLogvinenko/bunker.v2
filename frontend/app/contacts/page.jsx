@@ -1,35 +1,32 @@
 import React from "react";
+import Reveal from "@/components/Reveal";
 import { pageMeta } from "@/helpers/seo";
 //components
 import ContactForm from "@/components/ContactForm";
 import ContactsBlock from "@/components/ContactsBlock";
 import PageHead from "@/components/PageHead";
+import SectionTitle from "@/components/SectionTitle";
 //img
 import HeadImg from "@/assets/img/gallery/gallery-4.jpg";
 
-export const metadata = pageMeta(
-  "Контакти",
-  "/contacts",
-  "Кафе Bunker: м. Фастів, вул. Івана Ступака, 23. Телефон +38 093 381 79 02. Щодня 11:00–23:00."
-);
+export const metadata = pageMeta("Контакти", "/contacts");
 
 const Contacts = () => (
   <main>
     <PageHead
-      title="Контакти"
-      text="Телефонуйте, пишіть або просто заходьте."
+      subtitle="Contacts"
+      title="Смакуйте найкраще разом з нами"
       img={HeadImg}
     />
     <ContactsBlock />
     <section className="section bg-darkLight">
       <div className="container grid grid-cols-2 gap-12 md:grid-cols-1 md:gap-8">
-        <div>
-          <h2 className="title-section mb-5">Розкажіть, як вам у нас</h2>
-          <p className="max-w-[440px] text-lg text-mute">
-            Ваш відгук одразу потрапить до команди кафе.
-          </p>
-        </div>
-        <ContactForm />
+        <SectionTitle subtitle="Review">
+          Залиште свій коментар про наш заклад
+        </SectionTitle>
+        <Reveal effect="up">
+          <ContactForm />
+        </Reveal>
       </div>
     </section>
   </main>
