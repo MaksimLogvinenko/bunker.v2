@@ -61,7 +61,9 @@ const Header = () => {
             aria-label={`Зателефонувати: ${phone.title}`}
             className="inline-flex items-center gap-2 min-h-[44px] font-bold duration-200 hover:text-primary sm:w-11 sm:justify-center sm:rounded-full sm:bg-primary sm:text-dark"
           >
-            <FaPhoneAlt />
+            <span className="ringing">
+              <FaPhoneAlt />
+            </span>
             <span className="whitespace-nowrap sm:hidden">{phone.title}</span>
           </a>
           <button

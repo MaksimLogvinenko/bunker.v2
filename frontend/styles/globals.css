@@ -86,6 +86,28 @@
       plate-in 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s backwards,
       float 7s ease-in-out 1.3s infinite alternate;
   }
+  /* Слухавка «дзвонить»: тремтить і пускає хвилі, потім пауза */
+  .ringing {
+    position: relative;
+    display: inline-flex;
+  }
+  .ringing svg {
+    animation: ring 3.5s ease-in-out 1s infinite;
+  }
+  .ringing::before,
+  .ringing::after {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    border: 2px solid #ff7430;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    animation: ring-wave 3.5s ease-out 1s infinite;
+  }
+  .ringing::after {
+    animation-delay: 1.35s;
+  }
   .drift {
     animation: drift 24s ease-in-out infinite alternate;
   }
@@ -280,6 +302,36 @@ dialog::backdrop {
   from {
     opacity: 0;
     transform: translateY(40px);
+  }
+}
+@keyframes ring {
+  0%,
+  36%,
+  100% {
+    transform: rotate(0);
+  }
+  4%,
+  12%,
+  20%,
+  28% {
+    transform: rotate(-18deg) scale(1.15);
+  }
+  8%,
+  16%,
+  24%,
+  32% {
+    transform: rotate(18deg) scale(1.15);
+  }
+}
+@keyframes ring-wave {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.6);
+  }
+  36%,
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
   }
 }
 @keyframes plate-in {

@@ -54,7 +54,7 @@ export default async function Home() {
           />
           <div className="hero-shade absolute inset-0" />
         </div>
-        <div className="container relative flex flex-col justify-center items-start min-h-[min(calc(100svh-76px),860px)] py-16 sm:justify-end sm:pt-[42svh] sm:pb-8">
+        <div className="container relative flex flex-col justify-center items-start min-h-[calc(100svh-76px)] md:min-h-[calc(100svh-68px)] py-16 sm:justify-end sm:pt-[42svh] sm:pb-8">
           <h1 className="title-hero mb-6 max-w-[620px] rise">
             <span className="text-primary">Ласкаво</span> просимо до Кафе Bunker
           </h1>
