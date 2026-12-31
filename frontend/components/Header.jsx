@@ -2,61 +2,110 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { menuList, phone } from "@/helpers/variebles";
+//components
+import Modal from "./Modal";
+import OpenStatus from "./OpenStatus";
+import SocialLinks from "./SocialLinks";
 //img
-import { FaBars } from "react-icons/fa";
+import { FaPhoneAlt } from "react-icons/fa";
+import { HiMenuAlt4, HiX } from "react-icons/hi";
 
-const Header = ({ menuList, setShowMenu }) => {
+const Logo = ({ onClick }) => (
+  <Link
+    href="/"
+    onClick={onClick}
+    className="font-display font-bold text-xl text-primary"
+  >
+    bunker <span className="text-white font-normal">cafe</span>
+  </Link>
+);
+
+const Header = () => {
   const pathname = usePathname();
+  const [showMenu, setShowMenu] = React.useState(false);
 
   return (
-    <header className="absolute w-full mt-[45px] sm:mt-[30px]">
-      <div className="container">
-        <div className="flex flex-col">
-          <h5 className="text-primary text-2xl text-center font-bold mb-4">
-            Bunker <span className="text-white">cafe</span>
-          </h5>
-          <div className="flex justify-between items-center gap-5">
-            <ul className="flex items-center gap-8 md:hidden">
-              {menuList.map((item) => {
-                const isActive = pathname === item.url;
-
-                return (
-                  <li key={item.title}>
-                    <Link
-                      className="relative font-inter text-white duration-300 hover:text-primary"
-                      href={item.url}
-                    >
-                      {item.title}
-                      <div
-                        className={
-                          isActive
-                            ? "absolute w-[7px] h-[7px] bg-primary -bottom-3 left-1/2 -translate-x-1/2 rounded-full opacity-100 visible duration-300"
-                            : "opacity-0 invisible"
-                        }
-                      ></div>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            <a
-              className="text-lg duration-300 text-white hover:text-primary sm:text-base"
-              href="tel:0933817902"
-            >
-              +38 093 381 7902
-            </a>
-            <button
-              onClick={(e) => {
-                e.preventDefault();
-                setShowMenu(true);
-              }}
-              className="hidden md:flex text-3xl text-white"
-            >
-              <FaBars />
-            </button>
-          </div>
+    <header className="fixed z-30 top-0 inset-x-0 bg-dark/85 backdrop-blur-md border-b border-white/10">
+      <div className="container flex items-center justify-between gap-6 h-[72px] md:h-16">
+        <Logo />
+        <nav aria-label="Головне меню" className="lg:hidden">
+          <ul className="flex items-center gap-8">
+            {menuList.map((item) => (
+              <li key={item.url}>
+                <Link
+                  href={item.url}
+                  aria-current={pathname === item.url ? "page" : undefined}
+                  className="py-2 border-b-2 border-transparent duration-200 hover:text-primary aria-[current=page]:border-violet"
+                >
+                  {item.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="flex items-center gap-2">
+          <a
+            href={phone.href}
+            aria-label={`Зателефонувати: ${phone.title}`}
+            className="inline-flex items-center gap-2 min-h-[44px] font-bold duration-200 hover:text-primary sm:w-11 sm:justify-center sm:rounded-full sm:bg-primary sm:text-dark"
+          >
+            <FaPhoneAlt />
+            <span className="whitespace-nowrap sm:hidden">{phone.title}</span>
+          </a>
+          <button
+            type="button"
+            aria-label="Відкрити меню"
+            onClick={() => setShowMenu(true)}
+            className="hidden lg:flex items-center justify-center w-11 h-11 text-3xl"
+          >
+            <HiMenuAlt4 />
+          </button>
         </div>
       </div>
+
+      {showMenu && (
+        <Modal
+          label="Меню сайту"
+          onClose={() => setShowMenu(false)}
+          className="w-screen h-[100dvh] max-w-none max-h-none !bg-dark"
+        >
+          <div className="flex flex-col min-h-full container pb-10">
+            <div className="flex items-center justify-between h-16">
+              <Logo onClick={() => setShowMenu(false)} />
+              <button
+                type="button"
+                aria-label="Закрити меню"
+                onClick={() => setShowMenu(false)}
+                className="flex items-center justify-center w-11 h-11 text-3xl"
+              >
+                <HiX />
+              </button>
+            </div>
+            <ul className="flex flex-col gap-2 my-auto py-8">
+              {menuList.map((item) => (
+                <li key={item.url}>
+                  <Link
+                    href={item.url}
+                    onClick={() => setShowMenu(false)}
+                    aria-current={pathname === item.url ? "page" : undefined}
+                    className="block py-2 font-display font-bold text-3xl aria-[current=page]:text-primary"
+                  >
+                    {item.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-col items-start gap-5">
+              <OpenStatus />
+              <a href={phone.href} className="text-xl font-bold">
+                {phone.title}
+              </a>
+              <SocialLinks />
+            </div>
+          </div>
+        </Modal>
+      )}
     </header>
   );
 };

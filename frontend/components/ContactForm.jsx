@@ -3,6 +3,20 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 
+const Field = ({ id, label, error, children }) => (
+  <div className="flex flex-col mb-5">
+    <label htmlFor={id} className="form-label">
+      {label}
+    </label>
+    {children}
+    {error && (
+      <p id={`${id}-error`} role="alert" className="form-error">
+        {error.message}
+      </p>
+    )}
+  </div>
+);
+
 const ContactForm = () => {
   const {
     register,
@@ -11,126 +25,85 @@ const ContactForm = () => {
     formState: { errors, isSubmitting },
   } = useForm();
 
+  const field = (id, rules) => ({
+    id,
+    ...register(id, rules),
+    "aria-invalid": Boolean(errors[id]),
+    "aria-describedby": errors[id] ? `${id}-error` : undefined,
+    className: `form-input ${errors[id] ? "!border-[#ff9b9b]" : ""}`,
+  });
+
   const onSubmit = async (data) => {
     try {
       const response = await fetch("/api/sendMessage", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ ...data }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
       });
+      if (!response.ok) throw new Error(`Status ${response.status}`);
 
-      if (response.status === 200) {
-        console.log("Письмо успешно отправлено");
-        toast.success("Коментар відправлено. Дякуємо за відгук");
-        reset();
-      } else {
-        console.error("Произошла ошибка при отправке письма");
-        toast.error("Помилка. Спробуйте пізніше");
-      }
+      toast.success("Відгук відправлено. Дякуємо!");
+      reset();
     } catch (error) {
-      console.error("Произошла ошибка при отправке письма", error);
+      console.error("Помилка відправки відгуку:", error);
+      toast.error("Не вдалося відправити відгук. Спробуйте пізніше");
     }
   };
 
   return (
-    <>
-      <form
+    <form noValidate onSubmit={handleSubmit(onSubmit)}>
+      <Field id="name" label="Ім'я" error={errors.name}>
+        <input
+          type="text"
+          autoComplete="name"
+          maxLength={100}
+          {...field("name", {
+            required: "Вкажіть ім'я",
+            validate: (v) => v.trim().length >= 2 || "Занадто коротке ім'я",
+          })}
+        />
+      </Field>
+      <Field id="email" label="Email" error={errors.email}>
+        <input
+          type="email"
+          autoComplete="email"
+          maxLength={200}
+          {...field("email", {
+            required: "Вкажіть email",
+            pattern: {
+              value: /^\S+@\S+\.\S+$/,
+              message: "Перевірте email, наприклад name@gmail.com",
+            },
+          })}
+        />
+      </Field>
+      <Field id="message" label="Відгук" error={errors.message}>
+        <textarea
+          rows={5}
+          maxLength={2000}
+          {...field("message", {
+            required: "Напишіть кілька слів",
+            validate: (v) =>
+              v.trim().length >= 5 || "Напишіть трохи більше, від 5 символів",
+          })}
+        />
+      </Field>
+      <input
+        type="text"
+        tabIndex={-1}
         autoComplete="off"
-        onSubmit={handleSubmit(onSubmit)}
-        className="max-w-[400px] mx-auto rounded-md bg-darkLight p-8"
+        aria-hidden="true"
+        className="hidden"
+        {...register("website")}
+      />
+      <button
+        type="submit"
+        disabled={isSubmitting}
+        className="btn-primary sm:w-full"
       >
-        <div className="relative flex flex-col mb-4">
-          <label htmlFor="name" className="form-label">
-            Ім'я та прізвище
-          </label>
-          <input
-            type="text"
-            name="name"
-            id="name"
-            className={`${
-              errors?.name ? "border-[red]" : "border-transparent"
-            } form-input`}
-            {...register("name", {
-              required: true,
-              minLength: 3,
-              pattern:
-                /^[a-zA-Zа-яА-ЯёЁёЁїЇіІ]+([ -.]?[a-zA-Zа-яА-ЯёЁїЇіІ]+)*$/,
-            })}
-            aria-invalid={errors.name ? "true" : "false"}
-          />
-          {errors.name?.type === "required" && (
-            <p className="form-error">Обов'язкове поле</p>
-          )}
-          {errors.name?.type === "pattern" && (
-            <p className="form-error">Введіть коректне ім'я та прізвище</p>
-          )}
-          {errors.name?.type === "minLength" && (
-            <p className="form-error">Занадто коротке ім'я та прізвище</p>
-          )}
-        </div>
-
-        <div className="relative flex flex-col mb-4">
-          <label htmlFor="email" className="form-label">
-            Email
-          </label>
-          <input
-            type="email"
-            name="email"
-            id="email"
-            className={`${
-              errors?.email ? "border-[red]" : "border-transparent"
-            } form-input`}
-            {...register("email", {
-              required: true,
-              pattern: /^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/,
-            })}
-            aria-invalid={errors.email ? "true" : "false"}
-          />
-          {errors.email?.type === "required" && (
-            <p className="form-error">Обов'язкове поле</p>
-          )}
-          {errors.email?.type === "pattern" && (
-            <p className="form-error">Введіть коректний email</p>
-          )}
-        </div>
-
-        <div className="relative flex flex-col">
-          <label htmlFor="message" className="form-label">
-            Залиште відгук
-          </label>
-          <textarea
-            type="text"
-            name="message"
-            id="message"
-            rows={4}
-            className={`${
-              errors?.message ? "border-[red]" : "border-transparent"
-            } form-input resize-none`}
-            {...register("message", {
-              required: true,
-              minLength: 5,
-            })}
-            aria-invalid={errors.message ? "true" : "false"}
-          />
-          {errors.message?.type === "required" && (
-            <p className="form-error">Обов'язкове поле</p>
-          )}
-          {errors.message?.type === "minLength" && (
-            <p className="form-error">Введіть більше символів</p>
-          )}
-        </div>
-
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="btn-primary mt-5"
-        >
-          {isSubmitting ? "Відправляється..." : "Залишити відгук"}
-        </button>
-      </form>
-    </>
+        {isSubmitting ? "Відправляємо…" : "Залишити відгук"}
+      </button>
+    </form>
   );
 };
 

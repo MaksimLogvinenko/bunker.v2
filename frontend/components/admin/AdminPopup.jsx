@@ -1,10 +1,11 @@
 import React from "react";
+//components
+import Modal from "../Modal";
 //img
 import { MdClose } from "react-icons/md";
 
 const AdminPopup = ({
   isMode,
-  showPopup,
   setShowPopup,
   createEditForm,
   handleChange,
@@ -16,18 +17,20 @@ const AdminPopup = ({
   setCreateEditForm,
   handleCreateMenuItem,
   handleEditMenuItem,
+  uploading,
 }) => {
   const isLoading = loadingCreateMenuItem || loadingEditMenuItem;
 
   return (
-    <div
-      className={`${
-        showPopup ? "flex" : "hidden"
-      } fixed flex items-center justify-center w-full max-h-screen h-full right-0 left-0 top-0 bottom-0 overflow-y-auto z-50 bg-dark/50 p-5`}
+    <Modal
+      label="Позиція меню"
+      onClose={() => setShowPopup(false)}
+      className="w-[calc(100%-32px)] max-w-[500px] max-h-[calc(100dvh-32px)] rounded-2xl"
     >
-      <div className="flex flex-col gap-4 bg-black p-5 rounded-lg max-w-[500px] w-full">
+      <div className="flex flex-col gap-4 p-5">
         <button
           type="button"
+          aria-label="Закрити"
           className="ml-auto text-2xl"
           onClick={() => setShowPopup(false)}
         >
@@ -39,7 +42,7 @@ const AdminPopup = ({
             type="text"
             id="name"
             name="name"
-            className="bg-transparent p-1 border border-gray outline-none rounded-lg"
+            className="form-input"
             autoComplete="off"
             value={createEditForm.name}
             onChange={handleChange}
@@ -51,7 +54,7 @@ const AdminPopup = ({
             type="text"
             id="description"
             name="description"
-            className="bg-transparent p-1 border border-gray outline-none rounded-lg"
+            className="form-input"
             autoComplete="off"
             value={
               createEditForm.description === null
@@ -67,7 +70,7 @@ const AdminPopup = ({
             type="number"
             id="price"
             name="price"
-            className="bg-transparent p-1 border border-gray outline-none rounded-lg"
+            className="form-input"
             autoComplete="off"
             value={createEditForm.price}
             onChange={handleChange}
@@ -79,9 +82,9 @@ const AdminPopup = ({
             type="text"
             id="ingredients"
             name="ingredients"
-            className="bg-transparent p-1 border border-gray outline-none rounded-lg"
+            className="form-input"
             autoComplete="off"
-            value={createEditForm.ingredients}
+            value={createEditForm.ingredients ?? ""}
             onChange={handleChange}
           />
         </div>
@@ -91,7 +94,7 @@ const AdminPopup = ({
             type="text"
             id="portion_size"
             name="portion_size"
-            className="bg-transparent p-1 border border-gray outline-none rounded-lg"
+            className="form-input"
             autoComplete="off"
             value={
               createEditForm.portion_size === null
@@ -106,7 +109,7 @@ const AdminPopup = ({
           <select
             name="category_id"
             id="category_id"
-            className="bg-transparent p-1 border border-gray outline-none rounded-lg"
+            className="form-input"
             value={createEditForm.category_id}
             onChange={handleChange}
           >
@@ -118,7 +121,7 @@ const AdminPopup = ({
               -- Виберіть категорію --
             </option>
             {!loadingCategories &&
-              cetegoriesItems.map((item) => (
+              cetegoriesItems?.map((item) => (
                 <option
                   key={item.id}
                   value={item.id}
@@ -135,18 +138,26 @@ const AdminPopup = ({
             type="file"
             id="image_url"
             name="image_url"
-            className="bg-transparent p-1 border border-gray outline-none rounded-lg"
+            className="form-input"
             accept="image/*"
             onChange={handleChangeFile}
           />
+          {uploading && <p className="mt-1">Завантажуємо фото…</p>}
+          {!uploading && createEditForm.image_url && (
+            <img
+              src={createEditForm.image_url}
+              alt="Поточне фото"
+              className="w-24 h-24 mt-2 object-cover rounded-lg"
+            />
+          )}
         </div>
         <div className="flex flex-col text-sm">
-          <label htmlFor="price">Позиція у списку</label>
+          <label htmlFor="ordering">Позиція у списку</label>
           <input
             type="number"
             id="ordering"
             name="ordering"
-            className="bg-transparent p-1 border border-gray outline-none rounded-lg"
+            className="form-input"
             autoComplete="off"
             value={createEditForm.ordering}
             onChange={handleChange}
@@ -158,10 +169,7 @@ const AdminPopup = ({
             type="checkbox"
             id="is_new"
             name="is_new"
-            className="bg-transparent p-1 border border-gray outline-none rounded-lg"
-            autoComplete="off"
             checked={createEditForm.is_new}
-            value={createEditForm.is_new}
             onChange={(e) =>
               setCreateEditForm((prev) => ({
                 ...prev,
@@ -169,21 +177,34 @@ const AdminPopup = ({
               }))
             }
           />
+          <label htmlFor="is_available">Є в наявності</label>
+          <input
+            type="checkbox"
+            id="is_available"
+            name="is_available"
+            checked={createEditForm.is_available}
+            onChange={(e) =>
+              setCreateEditForm((prev) => ({
+                ...prev,
+                is_available: e.target.checked,
+              }))
+            }
+          />
         </div>
         <button
           type="button"
-          disabled={isLoading}
+          disabled={isLoading || uploading}
           onClick={() =>
             isMode === "add"
               ? handleCreateMenuItem()
               : handleEditMenuItem(createEditForm.id)
           }
-          className={`${isLoading ? "btn-primary-disable" : "btn-primary"} btn`}
+          className="btn-primary"
         >
           {isLoading ? "Збереження..." : "Зберегти"}
         </button>
       </div>
-    </div>
+    </Modal>
   );
 };
 

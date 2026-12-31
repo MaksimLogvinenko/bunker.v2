@@ -23,7 +23,7 @@ def get_menu_item_by_id(
 ) -> MenuItem:
     item = db.query(MenuItem).filter(MenuItem.id == item_id).first()
     if not item:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Category not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Menu item not found")
     return item
 
 def get_menu_items(
@@ -34,21 +34,21 @@ def get_menu_items(
     skip: int = 0,
     limit: int = 100
 ) -> List[MenuItemOut]:
-    query = (
-        db.query(MenuItem)
-        .order_by(MenuItem.category_id, MenuItem.ordering)
+    # Filters must be applied before offset/limit, otherwise SQLAlchemy raises
+    query = db.query(MenuItem)
+    if category_id is not None:
+        query = query.filter(MenuItem.category_id == category_id)
+    if is_available is not None:
+        query = query.filter(MenuItem.is_available == is_available)
+    if is_new is not None:
+        query = query.filter(MenuItem.is_new == is_new)
+
+    return (
+        query.order_by(MenuItem.category_id, MenuItem.ordering, MenuItem.id)
         .offset(skip)
         .limit(limit)
+        .all()
     )
-    if query.count() != 0:
-        if category_id is not None:
-            query = query.filter(MenuItem.category_id == category_id)
-        if is_available is not None:
-            query = query.filter(MenuItem.is_available == is_available)
-        if is_new is not None:
-            query = query.filter(MenuItem.is_new == is_new)
-
-    return query.all()
         
 
 def update_menu_item(

@@ -1,7 +1,9 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { API_URL } from "@/helpers/variebles";
+import { logout } from "./authSlice";
 
-const baseQuery = fetchBaseQuery({
-  baseUrl: "https://bunker-cafe-backend.vercel.app/api/",
+const rawBaseQuery = fetchBaseQuery({
+  baseUrl: API_URL,
   prepareHeaders: (headers, { getState }) => {
     const token = getState().auth.token;
     if (token) {
@@ -10,6 +12,15 @@ const baseQuery = fetchBaseQuery({
     return headers;
   },
 });
+
+// Токен протух або недійсний: виходимо, адмінка сама поверне на сторінку входу
+const baseQuery = async (args, store, extra) => {
+  const result = await rawBaseQuery(args, store, extra);
+  if (result.error?.status === 401 && store.getState().auth.token) {
+    store.dispatch(logout());
+  }
+  return result;
+};
 
 export const api = createApi({
   reducerPath: "api",
@@ -32,10 +43,6 @@ export const api = createApi({
     getMenu: builder.query({
       query: () => `v1/menu-items/?limit=1000`,
       providesTags: ["Menu"],
-    }),
-    getMenuById: builder.query({
-      query: (id) => `v1/menu-items/${id}`,
-      providesTags: (result, error, id) => [{ type: "Menu", id }],
     }),
     createMenuItem: builder.mutation({
       query: (newMenuItem) => ({
@@ -65,10 +72,6 @@ export const api = createApi({
       query: () => "v1/categories/",
       providesTags: ["Categories"],
     }),
-    getCategorieById: builder.query({
-      query: (id) => `v1/categories/${id}`,
-      providesTags: (result, error, id) => [{ type: "Categories", id }],
-    }),
     createCategorieItem: builder.mutation({
       query: (newCategorieItem) => ({
         url: "v1/categories/",
@@ -90,7 +93,8 @@ export const api = createApi({
         url: `v1/categories/${id}`,
         method: "DELETE",
       }),
-      invalidatesTags: ["Categories"],
+      // разом з категорією бекенд видаляє і її страви
+      invalidatesTags: ["Categories", "Menu"],
     }),
   }),
 });
@@ -98,12 +102,10 @@ export const api = createApi({
 export const {
   useLoginMutation,
   useGetMenuQuery,
-  useLazyGetMenuByIdQuery,
   useCreateMenuItemMutation,
   useEditMenuItemMutation,
   useDeleteMenuItemMutation,
   useGetCategoriesQuery,
-  useLazyGetCategorieByIdQuery,
   useCreateCategorieItemMutation,
   useEditCategorieItemMutation,
   useDeleteCategorieItemMutation,

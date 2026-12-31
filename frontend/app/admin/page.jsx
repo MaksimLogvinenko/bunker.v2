@@ -36,6 +36,10 @@ export default function AdminPage() {
   const [debouncedSearch, setDebouncedSearch] = React.useState("");
   const [showCategoriePopup, setShowCategoriePopup] = React.useState(false);
   const [showPopup, setShowPopup] = React.useState(false);
+  const [uploading, setUploading] = React.useState(false);
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => setMounted(true), []);
 
   const initialCategoriesForm = {
     name: "",
@@ -58,7 +62,7 @@ export default function AdminPage() {
   };
 
   const [createCategorieForm, setCreateCategorieForm] = React.useState(
-    initialCategoriesForm
+    initialCategoriesForm,
   );
   const [createEditForm, setCreateEditForm] = React.useState(initialMenuForm);
   const { data: menuItems, isLoading, isError, error } = useGetMenuQuery();
@@ -87,7 +91,7 @@ export default function AdminPage() {
     if (!token) {
       router.push("/admin/login");
     }
-  }, [token]);
+  }, [token, router]);
 
   const handleLogout = () => {
     dispatch(logout());
@@ -99,7 +103,7 @@ export default function AdminPage() {
 
     const lowerSearch = debouncedSearch.toLowerCase().trim();
     return menuItems.filter((item) =>
-      item.name.toLowerCase().includes(lowerSearch)
+      item.name.toLowerCase().includes(lowerSearch),
     );
   }, [menuItems, debouncedSearch]);
 
@@ -122,7 +126,7 @@ export default function AdminPage() {
   };
 
   const handleChangeFile = async (e) => {
-    const { name, value, files } = e.target;
+    const { name, files } = e.target;
 
     if (name === "image_url" && files && files[0]) {
       const formData = new FormData();
@@ -130,13 +134,14 @@ export default function AdminPage() {
       formData.append("upload_preset", "bunker");
       formData.append("folder", "menu");
 
+      setUploading(true);
       try {
         const res = await fetch(
           "https://api.cloudinary.com/v1_1/dhozoa8m9/image/upload",
           {
             method: "POST",
             body: formData,
-          }
+          },
         );
 
         const data = await res.json();
@@ -150,22 +155,63 @@ export default function AdminPage() {
           throw new Error("Cloudinary upload failed");
         }
       } catch (error) {
-        console.error("Ошибка при загрузке изображения:", error);
-        alert("Ошибка при загрузке изображения.");
+        console.error("Помилка завантаження фото:", error);
+        toast.error("Не вдалося завантажити фото");
+      } finally {
+        setUploading(false);
       }
+    }
+  };
 
-      return;
+  // Поля форми дають рядки, а API чекає числа
+  const prepareMenuItem = (form) => {
+    const { id, created_at, ...item } = form;
+    const price = Number(item.price);
+
+    if (!item.name.trim()) {
+      toast.error("Вкажіть назву");
+      return null;
+    }
+    if (!Number(item.category_id)) {
+      toast.error("Виберіть категорію");
+      return null;
+    }
+    if (!(price > 0)) {
+      toast.error("Вкажіть ціну");
+      return null;
     }
 
-    setCreateEditForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    return {
+      ...item,
+      name: item.name.trim(),
+      price,
+      category_id: Number(item.category_id),
+      ordering: Number(item.ordering) || 0,
+      image_url: item.image_url || null,
+    };
+  };
+
+  const prepareCategorie = (form) => {
+    const { id, ...categorie } = form;
+
+    if (!categorie.name.trim()) {
+      toast.error("Вкажіть назву категорії");
+      return null;
+    }
+
+    return {
+      ...categorie,
+      name: categorie.name.trim(),
+      ordering: Number(categorie.ordering) || 0,
+    };
   };
 
   const handleCreateMenuItem = async () => {
+    const item = prepareMenuItem(createEditForm);
+    if (!item) return;
+
     try {
-      await createMenuItem(createEditForm).unwrap();
+      await createMenuItem(item).unwrap();
       toast.success("Позиція успішно додана!");
       setShowPopup(false);
     } catch (err) {
@@ -175,12 +221,13 @@ export default function AdminPage() {
   };
 
   const handleEditMenuItem = async (id) => {
-    const { id: _, created_at, ...formWithoutId } = createEditForm;
+    const item = prepareMenuItem(createEditForm);
+    if (!item) return;
 
     try {
       await editMenuItem({
         id,
-        updatedMenuItem: formWithoutId,
+        updatedMenuItem: item,
       }).unwrap();
       toast.success("Позицію змінено!");
       setShowPopup(false);
@@ -201,12 +248,13 @@ export default function AdminPage() {
   };
 
   const handleCreateCategorieItem = async () => {
+    const categorie = prepareCategorie(createCategorieForm);
+    if (!categorie) return;
+
     try {
-      if (createCategorieForm.name !== "") {
-        await createCategorieItem(createCategorieForm).unwrap();
-        toast.success("Категорія успішно додана!");
-        setShowCategoriePopup(false);
-      }
+      await createCategorieItem(categorie).unwrap();
+      toast.success("Категорія успішно додана!");
+      setShowCategoriePopup(false);
     } catch (err) {
       toast.error("Помилка при додаванні");
       console.error("Помилка створення категорії:", err);
@@ -214,17 +262,16 @@ export default function AdminPage() {
   };
 
   const handleEditCategorieItem = async (id) => {
-    const { id: _, ...formWithoutId } = createCategorieForm;
+    const categorie = prepareCategorie(createCategorieForm);
+    if (!categorie) return;
 
     try {
-      if (createCategorieForm.name !== "") {
-        await editCategorieItem({
-          id,
-          updatedCategorieItem: formWithoutId,
-        }).unwrap();
-        toast.success("Категорію змінено!");
-        setShowCategoriePopup(false);
-      }
+      await editCategorieItem({
+        id,
+        updatedCategorieItem: categorie,
+      }).unwrap();
+      toast.success("Категорію змінено!");
+      setShowCategoriePopup(false);
     } catch (err) {
       toast.error("Помилка при редагуванні");
       console.error("Помилка редагування категорії:", err);
@@ -241,65 +288,71 @@ export default function AdminPage() {
     }
   };
 
+  if (!mounted || !token) return <main className="min-h-[70vh]" />;
+
   return (
     <>
-      <main className="flex flex-col justify-center h-full bg-no-repeat bg-cover bg-center pt-[160px] pb-10 bg-blend-multiply bg-dark/90">
-        <AdminCategoriesPopup
-          isMode={isMode}
-          createCategorieForm={createCategorieForm}
-          showCategoriePopup={showCategoriePopup}
-          setShowCategoriePopup={setShowCategoriePopup}
-          loadingcCeateCategorieItem={loadingcCeateCategorieItem}
-          loadingEditCategorieItem={loadingEditCategorieItem}
-          handleChangeCategorie={handleChangeCategorie}
-          handleCreateCategorieItem={handleCreateCategorieItem}
-          handleEditCategorieItem={handleEditCategorieItem}
-        />
-        <AdminPopup
-          isMode={isMode}
-          showPopup={showPopup}
-          setShowPopup={setShowPopup}
-          createEditForm={createEditForm}
-          handleChange={handleChange}
-          handleChangeFile={handleChangeFile}
-          cetegoriesItems={cetegoriesItems}
-          loadingCategories={loadingCategories}
-          loadingCreateMenuItem={loadingCreateMenuItem}
-          loadingEditMenuItem={loadingEditMenuItem}
-          setCreateEditForm={setCreateEditForm}
-          handleCreateMenuItem={handleCreateMenuItem}
-          handleEditMenuItem={handleEditMenuItem}
-        />
+      <main className="min-h-[70vh] pt-[104px] pb-16">
+        {showCategoriePopup && (
+          <AdminCategoriesPopup
+            isMode={isMode}
+            createCategorieForm={createCategorieForm}
+            setShowCategoriePopup={setShowCategoriePopup}
+            loadingcCeateCategorieItem={loadingcCeateCategorieItem}
+            loadingEditCategorieItem={loadingEditCategorieItem}
+            handleChangeCategorie={handleChangeCategorie}
+            handleCreateCategorieItem={handleCreateCategorieItem}
+            handleEditCategorieItem={handleEditCategorieItem}
+          />
+        )}
+        {showPopup && (
+          <AdminPopup
+            isMode={isMode}
+            setShowPopup={setShowPopup}
+            createEditForm={createEditForm}
+            handleChange={handleChange}
+            handleChangeFile={handleChangeFile}
+            cetegoriesItems={cetegoriesItems}
+            loadingCategories={loadingCategories}
+            loadingCreateMenuItem={loadingCreateMenuItem}
+            loadingEditMenuItem={loadingEditMenuItem}
+            setCreateEditForm={setCreateEditForm}
+            handleCreateMenuItem={handleCreateMenuItem}
+            handleEditMenuItem={handleEditMenuItem}
+            uploading={uploading}
+          />
+        )}
         <div className="container">
           <div className="flex flex-col">
             <div className="flex items-center justify-between gap-5">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  className="p-5 bg-gray rounded-xl duration-300 active:scale-95"
+                  className="inline-flex items-center gap-2 px-5 min-h-[48px] bg-primary text-dark font-bold rounded-xl duration-300 active:scale-95"
                   onClick={() => {
                     setIsMode("add");
                     setCreateEditForm(initialMenuForm);
                     setShowPopup(true);
                   }}
                 >
-                  <FaPlus />
+                  <FaPlus /> Позиція
                 </button>
                 <button
                   type="button"
-                  className="p-5 bg-gray rounded-xl duration-300 active:scale-95"
+                  className="inline-flex items-center gap-2 px-5 min-h-[48px] bg-gray rounded-xl duration-300 active:scale-95"
                   onClick={() => {
                     setIsMode("add");
                     setCreateCategorieForm(initialCategoriesForm);
                     setShowCategoriePopup(true);
                   }}
                 >
-                  <BiSolidCategory />
+                  <BiSolidCategory /> Категорія
                 </button>
               </div>
               <button
                 type="button"
-                className="p-5 bg-red rounded-xl duration-300 active:scale-95"
+                aria-label="Вийти"
+                className="p-4 bg-red rounded-xl duration-300 active:scale-95"
                 onClick={handleLogout}
               >
                 <ImExit />

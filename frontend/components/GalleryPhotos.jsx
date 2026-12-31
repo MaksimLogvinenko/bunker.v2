@@ -1,47 +1,107 @@
 "use client";
 import React from "react";
 import Image from "next/image";
-import LightGallery from "lightgallery/react";
-import lgThumbnail from "lightgallery/plugins/thumbnail";
-import lgZoom from "lightgallery/plugins/zoom";
 import { galleryList } from "@/helpers/gallery";
-import { CiSearch } from "react-icons/ci";
+import Modal from "./Modal";
+import { HiArrowLeft, HiArrowRight, HiX } from "react-icons/hi";
 
-import "lightgallery/css/lightgallery.css";
-import "lightgallery/css/lg-zoom.css";
-import "lightgallery/css/lg-thumbnail.css";
+const roundBtn =
+  "flex items-center justify-center w-12 h-12 rounded-full bg-gray text-2xl duration-200 hover:bg-primary hover:text-dark";
 
 const GalleryPhotos = () => {
-  const onInit = () => {
-    console.log("lightGallery has been initialized");
-  };
+  const [current, setCurrent] = React.useState(null);
+  const touchX = React.useRef(0);
+
+  const move = (step) =>
+    setCurrent((i) => (i + step + galleryList.length) % galleryList.length);
+
+  const active = current === null ? null : galleryList[current];
 
   return (
     <>
-      <LightGallery
-        onInit={onInit}
-        speed={500}
-        plugins={[lgThumbnail, lgZoom]}
-        elementClassNames="flex flex-wrap gap-5"
-      >
+      <div className="columns-3 gap-5 md:columns-2 md:gap-3">
         {galleryList.map((item, index) => (
-          <a
-            key={index}
-            className="relative flex w-[calc(33.3333%_-_14px)] h-[300px] object-cover object-center rounded-md group lg:h-[250px] md:h-[200px] sm:w-[calc(50%_-_10px)] sm:h-[150px]"
-            href={item.img.src}
+          <button
+            key={item.img.src}
+            type="button"
+            aria-label={`Відкрити фото: ${item.alt}`}
+            onClick={() => setCurrent(index)}
+            className="group block w-full mb-5 overflow-hidden rounded-2xl break-inside-avoid md:mb-3"
           >
             <Image
               src={item.img}
-              alt={`Кафе Bunker - ${item.alt} | місто Фастів`}
+              alt={item.alt}
               placeholder="blur"
-              key={index}
-              className="w-full h-full object-cover object-center rounded-md duration-300 "
+              sizes="(max-width: 768px) 50vw, 420px"
+              className="w-full h-auto duration-500 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-black/60 duration-300 opacity-0 group-hover:opacity-100"></div>
-            <CiSearch className="absolute text-3xl left-1/2 top-2/3 -translate-x-1/2 opacity-0 duration-500 group-hover:opacity-100 group-hover:top-1/2 group-hover:-translate-y-1/2" />
-          </a>
+          </button>
         ))}
-      </LightGallery>
+      </div>
+
+      {active && (
+        <Modal
+          label="Перегляд фото"
+          onClose={() => setCurrent(null)}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") move(1);
+            if (e.key === "ArrowLeft") move(-1);
+          }}
+          onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            const dx = e.changedTouches[0].clientX - touchX.current;
+            if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1);
+          }}
+          className="w-screen h-[100dvh] max-w-none max-h-none !bg-dark"
+        >
+          <div className="flex flex-col h-full p-5 gap-4">
+            <div className="relative flex-1 min-h-0">
+              <Image
+                key={active.img.src}
+                src={active.img}
+                alt={active.alt}
+                fill
+                sizes="100vw"
+                className="object-contain"
+              />
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <p className="min-w-0">
+                {active.alt}
+                <span className="block text-sm text-mute">
+                  {current + 1} з {galleryList.length}
+                </span>
+              </p>
+              <div className="flex gap-2 shrink-0">
+                <button
+                  type="button"
+                  aria-label="Попереднє фото"
+                  className={roundBtn}
+                  onClick={() => move(-1)}
+                >
+                  <HiArrowLeft />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Наступне фото"
+                  className={roundBtn}
+                  onClick={() => move(1)}
+                >
+                  <HiArrowRight />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Закрити"
+                  className={roundBtn}
+                  onClick={() => setCurrent(null)}
+                >
+                  <HiX />
+                </button>
+              </div>
+            </div>
+          </div>
+        </Modal>
+      )}
     </>
   );
 };

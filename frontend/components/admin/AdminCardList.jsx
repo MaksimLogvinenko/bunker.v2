@@ -20,14 +20,15 @@ const AdminCardList = ({
         type="search"
         name="search"
         placeholder="Пошук"
-        className="bg-transparent p-3 rounded-lg my-5 outline-none border border-gray"
+        aria-label="Пошук"
+        className="form-input my-5"
         autoComplete="off"
         value={searchText}
         onChange={(e) => setSearchText(e.target.value)}
       />
       {isLoading && <p className="text-center mb-5">Завантаження...</p>}
       {isError && (
-        <p className="text-red-500 text-center mb-5">
+        <p className="text-primary text-center mb-5">
           Помилка: {error?.status}
         </p>
       )}
@@ -46,7 +47,7 @@ const AdminCardList = ({
           ))}
         </div>
       ) : (
-        !isLoading && <p>Нічого не знайдено</p>
+        !isLoading && !isError && <p>Нічого не знайдено</p>
       )}
     </>
   );

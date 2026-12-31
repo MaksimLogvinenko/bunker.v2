@@ -1,11 +1,12 @@
 import React from "react";
+//components
+import Modal from "../Modal";
 //img
 import { MdClose } from "react-icons/md";
 
 const AdminCategoriesPopup = ({
   isMode,
   createCategorieForm,
-  showCategoriePopup,
   setShowCategoriePopup,
   loadingcCeateCategorieItem,
   loadingEditCategorieItem,
@@ -16,38 +17,41 @@ const AdminCategoriesPopup = ({
   const isLoading = loadingcCeateCategorieItem || loadingEditCategorieItem;
 
   return (
-    <div
-      className={`${
-        showCategoriePopup ? "flex" : "hidden"
-      } fixed flex items-center justify-center w-full max-h-screen h-full right-0 left-0 bottom-0 top-0 z-50 bg-dark/50 p-5`}
+    <Modal
+      label="Категорія"
+      onClose={() => setShowCategoriePopup(false)}
+      className="w-[calc(100%-32px)] max-w-[500px] rounded-2xl"
     >
-      <div className="flex flex-col gap-4 bg-black p-5 rounded-lg max-w-[500px] w-full">
+      <div className="flex flex-col gap-4 p-5">
         <button
           type="button"
+          aria-label="Закрити"
           className="ml-auto text-2xl"
           onClick={() => setShowCategoriePopup(false)}
         >
           <MdClose />
         </button>
         <div className="flex flex-col text-sm">
-          <label htmlFor="name">Нова категорія</label>
+          <label htmlFor="name">
+            {isMode === "add" ? "Нова категорія" : "Назва категорії"}
+          </label>
           <input
             type="text"
             id="name"
             name="name"
-            className="bg-transparent p-1 border border-gray outline-none rounded-lg"
+            className="form-input"
             autoComplete="off"
             value={createCategorieForm.name}
             onChange={handleChangeCategorie}
           />
         </div>
         <div className="flex flex-col text-sm">
-          <label htmlFor="name">Позиція у списку</label>
+          <label htmlFor="ordering">Позиція у списку</label>
           <input
             type="number"
             id="ordering"
             name="ordering"
-            className="bg-transparent p-1 border border-gray outline-none rounded-lg"
+            className="form-input"
             autoComplete="off"
             value={createCategorieForm.ordering}
             onChange={handleChangeCategorie}
@@ -57,7 +61,7 @@ const AdminCategoriesPopup = ({
         <button
           type="button"
           disabled={isLoading}
-          className={`${isLoading ? "btn-primary-disable" : "btn-primary"} btn`}
+          className="btn-primary"
           onClick={() =>
             isMode === "add"
               ? handleCreateCategorieItem()
@@ -67,7 +71,7 @@ const AdminCategoriesPopup = ({
           {isLoading ? "Збереження..." : "Зберегти"}
         </button>
       </div>
-    </div>
+    </Modal>
   );
 };
 

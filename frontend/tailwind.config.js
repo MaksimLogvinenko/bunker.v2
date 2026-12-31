@@ -1,28 +1,29 @@
 module.exports = {
   content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     extend: {},
     colors: {
-      primary: "#f4511f",
-      dark: "#0D0D0D",
-      darkLight: "#1E1E1E",
-      red: "#AF0D0D",
-      gray: "#333333",
+      primary: "#ff7430", // оранжевий з логотипу
+      primaryHover: "#ff9159",
+      violet: "#b765ff", // неон у залі
+      dark: "#130a1a",
+      darkLight: "#20122b",
+      gray: "#38264a",
+      mute: "#c3b3cf",
+      red: "#c02a3a",
       black: "#000000",
       white: "#ffffff",
+      current: "currentColor",
       transparent: "transparent",
     },
     fontFamily: {
-      inter: ["Inter", "sans-serif"],
-      great: ["Great Vibes", "sans-serif"],
-      miniver: ["Miniver", "sans-serif"],
-      roboto: ["Roboto", "sans-serif"],
-      helvetica: ["Helvetica", "sans-serif"],
+      display: ["var(--font-display)", "sans-serif"],
+      body: ["var(--font-body)", "sans-serif"],
     },
+    // Увага: брейкпойнти працюють як max-width
     screens: {
       xl: { max: "1280px" },
       lg: { max: "1024px" },

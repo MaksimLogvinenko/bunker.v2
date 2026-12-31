@@ -1,31 +1,89 @@
-"use client";
-import React from "react";
-import { ToastContainer } from "react-toastify";
-import { menuList } from "@/helpers/variebles";
+import { Golos_Text, Unbounded } from "next/font/google";
+import { contacts, hours, social } from "@/helpers/variebles";
+import { siteDescription, siteUrl } from "@/helpers/seo";
 import { Providers } from "./providers";
 //components
 import Header from "@/components/Header";
-import HeaderMobile from "@/components/HeaderMobile";
 import Footer from "@/components/Footer";
 //styles
-import "react-toastify/dist/ReactToastify.css";
-import "@/assets/css/fonts.css";
 import "@/styles/globals.css";
 
-export default function RootLayout({ children }) {
-  const [showMenu, setShowMenu] = React.useState(false);
+const display = Unbounded({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-display",
+});
+const body = Golos_Text({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-body",
+});
 
+export const metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Кафе Bunker у Фастові",
+    template: "%s | Кафе Bunker, Фастів",
+  },
+  description: siteDescription,
+  openGraph: {
+    type: "website",
+    locale: "uk_UA",
+    siteName: "Кафе Bunker",
+  },
+};
+
+export const viewport = { themeColor: "#130a1a" };
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CafeOrCoffeeShop",
+  name: "Bunker Cafe",
+  url: siteUrl,
+  image: `${siteUrl}/opengraph-image.jpg`,
+  telephone: "+380933817902",
+  email: contacts[1].title,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "вул. Івана Ступака, 23",
+    addressLocality: "Фастів",
+    addressCountry: "UA",
+  },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: 50.0821347,
+    longitude: 29.9233664,
+  },
+  openingHoursSpecification: {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday",
+    ],
+    opens: `${hours.open}:00`,
+    closes: `${hours.close}:00`,
+  },
+  hasMenu: `${siteUrl}/menu`,
+  sameAs: [social.instagram, social.facebook],
+};
+
+export default function RootLayout({ children }) {
   return (
-    <html lang="uk">
-      <body className="relative">
+    <html
+      lang="uk"
+      className={`${display.variable} ${body.variable}`}
+      data-scroll-behavior="smooth"
+    >
+      <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <Providers>
-          <ToastContainer theme="dark" />
-          <Header menuList={menuList} setShowMenu={setShowMenu} />
-          <HeaderMobile
-            menuList={menuList}
-            showMenu={showMenu}
-            setShowMenu={setShowMenu}
-          />
+          <Header />
           {children}
           <Footer />
         </Providers>

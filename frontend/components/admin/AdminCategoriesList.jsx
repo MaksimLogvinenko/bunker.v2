@@ -1,6 +1,4 @@
 import React from "react";
-//api
-import { useLazyGetCategorieByIdQuery } from "@/store/api";
 //img
 import { MdClose, MdEdit } from "react-icons/md";
 
@@ -12,18 +10,15 @@ const AdminCategoriesList = ({
   setCreateCategorieForm,
   setShowCategoriePopup,
 }) => {
-  const [getCategorieById, { isLoading }] = useLazyGetCategorieByIdQuery();
-
-  const handleEditCategorie = async (id) => {
-    const result = await getCategorieById(id);
-    setCreateCategorieForm(result.data);
+  const handleEditCategorie = (item) => {
+    setCreateCategorieForm(item);
     setShowCategoriePopup(true);
   };
 
   return (
     <div className="flex items-center flex-wrap gap-3 mt-5">
       {!loadingCategories &&
-        cetegoriesItems.map((item) => (
+        cetegoriesItems?.map((item) => (
           <div
             key={item.id}
             className="flex items-center gap-2 bg-gray rounded-lg p-2"
@@ -31,19 +26,21 @@ const AdminCategoriesList = ({
             <span>{item.name}</span>
             <button
               type="button"
-              className="bg-darkLight p-1 rounded-lg"
+              aria-label={`Редагувати: ${item.name}`}
+              className="bg-darkLight p-2 rounded-lg"
               onClick={() => {
                 setIsMode("edit");
-                handleEditCategorie(item.id);
+                handleEditCategorie(item);
               }}
             >
               <MdEdit />
             </button>
             <button
               type="button"
-              className="bg-red p-1 rounded-lg"
+              aria-label={`Видалити: ${item.name}`}
+              className="bg-red p-2 rounded-lg"
               onClick={() => {
-                if (window.confirm("Видалити категорію разом з стравами ?")) {
+                if (window.confirm("Видалити категорію разом зі стравами ?")) {
                   handleDeleteCategorieItem(item.id);
                 }
               }}

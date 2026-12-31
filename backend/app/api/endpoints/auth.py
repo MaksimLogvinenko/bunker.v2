@@ -5,7 +5,7 @@ from app.db.database import get_db
 from app.core.config import Settings, get_settings
 from app.core.security import create_access_token, verify_admin_token
 from app.crud.crud_user import authenticate_user, create_admin_user
-from app.schemas.auth import Token
+from app.schemas.auth import Token, AdminOut
 
 router = APIRouter(tags=["Authentication"])
 
@@ -28,7 +28,7 @@ async def login_for_access_token(
     )
     return {"access_token": access_token, "token_type": "bearer"}
 
-@router.post("/admins", status_code=status.HTTP_201_CREATED)
+@router.post("/admins", response_model=AdminOut, status_code=status.HTTP_201_CREATED)
 async def create_new_admin(
     username: str = Form(...),
     password: str = Form(...),

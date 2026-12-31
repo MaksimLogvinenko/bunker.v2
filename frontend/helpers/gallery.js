@@ -8,7 +8,6 @@ import Gallery7Img from "../assets/img/gallery/gallery-7.jpg";
 import Gallery8Img from "../assets/img/gallery/gallery-8.jpg";
 import Gallery9Img from "../assets/img/gallery/gallery-9.jpg";
 import Gallery10Img from "../assets/img/gallery/gallery-10.jpg";
-// import Gallery11Img from "../assets/img/gallery/gallery-11.jpg";
 import Gallery12Img from "../assets/img/gallery/gallery-12.jpg";
 import Gallery13Img from "../assets/img/gallery/gallery-13.jpg";
 import Gallery14Img from "../assets/img/gallery/gallery-14.jpg";
@@ -16,58 +15,54 @@ import Gallery14Img from "../assets/img/gallery/gallery-14.jpg";
 export const galleryList = [
   {
     img: Gallery1Img,
-    alt: "Велика зала",
+    alt: "Зал з графіті та неоновим світлом",
   },
   {
     img: Gallery2Img,
-    alt: "Велика зала",
+    alt: "Коктейль з апельсином",
   },
   {
     img: Gallery3Img,
-    alt: "Велика зала",
+    alt: "Настільний футбол у залі",
   },
   {
     img: Gallery4Img,
-    alt: "Велика зала",
+    alt: "Графіті та неон у залі",
   },
   {
     img: Gallery5Img,
-    alt: "Велика зала",
+    alt: "Гітара в інтер'єрі кафе",
   },
   {
     img: Gallery6Img,
-    alt: "Велика зала",
+    alt: "Гра в настільний футбол",
   },
   {
     img: Gallery7Img,
-    alt: "Велика зала",
+    alt: "Вивіска Bunker Cafe",
   },
   {
     img: Gallery8Img,
-    alt: "Велика зала",
+    alt: "Сет шотів",
   },
   {
     img: Gallery9Img,
-    alt: "Барна стійка",
+    alt: "Арт-манекен біля бару",
   },
   {
     img: Gallery10Img,
-    alt: "Барна стійка",
+    alt: "Фірмові настоянки",
   },
-  // {
-  //   img: Gallery11Img,
-  //   alt: "Велика зала",
-  // },
   {
     img: Gallery12Img,
-    alt: "Бар",
+    alt: "Пляшка настоянки на льоду",
   },
   {
     img: Gallery13Img,
-    alt: "Бар",
+    alt: "Коктейль у келиху",
   },
   {
     img: Gallery14Img,
-    alt: "Барна стійка",
+    alt: "Шоти біля бару",
   },
 ];
