@@ -8,10 +8,15 @@ import MarkerImg from "@/assets/img/pin.png";
 
 const position = [29.92335914220719, 50.082168169079644];
 
-const MapBox = () => {
+const MapBox = ({ onReady, onFail }) => {
   const ref = React.useRef(null);
 
   React.useEffect(() => {
+    // Без WebGL карта Mapbox не намалюється
+    if (!mapboxgl.supported()) {
+      onFail();
+      return;
+    }
     const map = new mapboxgl.Map({
       accessToken: process.env.NEXT_PUBLIC_MAPBOX_TOKEN,
       container: ref.current,
@@ -20,6 +25,13 @@ const MapBox = () => {
       zoom: 14,
       cooperativeGestures: true,
     });
+    // Стиль завантажено: карту вже видно, решта домальовується сама
+    let loaded = false;
+    map.once("style.load", () => {
+      loaded = true;
+      onReady();
+    });
+    map.on("error", () => !loaded && onFail());
     map.addControl(new mapboxgl.NavigationControl({ showCompass: false }));
 
     const pin = document.createElement("img");
@@ -32,7 +44,7 @@ const MapBox = () => {
       .addTo(map);
 
     return () => map.remove();
-  }, []);
+  }, [onReady, onFail]);
 
   return <div ref={ref} className="w-full h-full" />;
 };
